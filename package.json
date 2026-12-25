@@ -1,0 +1,11 @@
+{
+    "name": "@postalsys/eml-lint",
+    "version": "0.0.2",
+    "description": "Placeholder. The linter for .eml files is published here soon",
+    "main": "index.js",
+    "files": ["index.js"],
+    "repository": { "type": "git", "url": "git+https://github.com/postalsys/eml-lint.git" },
+    "author": "Postal Systems OÜ",
+    "license": "MIT-0",
+    "publishConfig": { "access": "public" }
+}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+site/
+*.tgz
+*.tsbuildinfo
+.DS_Store
+.claude
+.npmrc
+# downloaded inputs of the citation build and the corpus tests
+.rfc-cache/
+.corpus/
+# working notes, not part of the project
+/plan/
+/PLAN.md
+.npm-placeholder/
