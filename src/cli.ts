@@ -19,6 +19,7 @@ Output
   --list-rules           Print all rules
 
 Rules
+  --on <rule>            Turn on a rule that is off by default, can be repeated
   --off <rule>           Turn off a rule or a group of rules, can be repeated
   --allow-lf             Accept files that use LF line endings
   --max-warnings <n>     Exit with 1 when there are more warnings than this
@@ -39,6 +40,7 @@ const OPTIONS = {
     'no-color': { type: 'boolean' },
     explain: { type: 'string' },
     'list-rules': { type: 'boolean' },
+    on: { type: 'string', multiple: true },
     off: { type: 'string', multiple: true },
     'allow-lf': { type: 'boolean' },
     'max-warnings': { type: 'string' },
@@ -84,12 +86,13 @@ const ruleNotFound = (id: string): UsageError => new UsageError(`There is no rul
 
 async function readOptions(values: Values): Promise<LintOptions> {
     const seconds = readNumber('time', values.time);
-    const unknown = values.off?.find(id => !rulesMatching(id).length);
+    const unknown = [...(values.on ?? []), ...(values.off ?? [])].find(id => !rulesMatching(id).length);
     if (unknown !== undefined) {
         throw ruleNotFound(unknown);
     }
     return {
         allowLf: values['allow-lf'],
+        on: values.on,
         off: values.off,
         dns: values.dns,
         resolver: values['dns-cache'] === undefined ? undefined : resolverFromCache(await readCache(values['dns-cache'])),
@@ -119,19 +122,21 @@ function explain(id: string): string {
     if (!isRuleId(id)) {
         throw ruleNotFound(id);
     }
-    const { title, severity, citations } = describeRule(id);
+    const { title, severity, optional, citations } = describeRule(id);
     const paragraphs = citations.map(citation => {
         const heading = `${formatReference(citation)} (${citation.sectionTitle})`;
         return `${heading}\n${citation.url}\n\n${citation.text.replace(/^/gm, '    ')}`;
     });
-    return [`${id} (${severity})\n${title}`, ...paragraphs].join('\n\n');
+    return [`${id} (${severity}${optional ? ', off by default' : ''})\n${title}`, ...paragraphs].join('\n\n');
 }
 
 function listAll(): string {
     const rules = listRules();
     const width = Math.max(...rules.map(({ id }) => id.length));
     const describe = (group: string): string[] =>
-        rules.filter(rule => rule.group === group).map(({ id, severity, title }) => `  ${id.padEnd(width)}  ${severity.padEnd(7)}  ${title}`);
+        rules
+            .filter(rule => rule.group === group)
+            .map(({ id, severity, title, optional }) => `  ${id.padEnd(width)}  ${severity.padEnd(7)}  ${title}${optional ? ' (off by default)' : ''}`);
     return ruleGroups.map(({ id, title }) => [title, ...describe(id)].join('\n')).join('\n\n');
 }
 

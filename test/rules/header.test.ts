@@ -222,13 +222,20 @@ const stamp = 'from x.example (x.example [192.0.2.1])\r\n by example.net with ES
 testRules('trace fields', [
     { rule: 'trace/received-syntax', bad: received('from x.example by example.net'), at: 'from x.example by example.net', good: received(stamp) },
     {
-        rule: 'trace/received-syntax',
-        about: 'IPv6 address',
+        rule: 'trace/received-ipv6',
+        options: { on: ['trace/received-ipv6'] },
         bad: received(stamp.replace('example.net', '2001:db8::1')),
         at: '2001:db8::1',
         expected: '[IPv6:2001:db8::1]',
         good: received(stamp.replace('example.net', '[IPv6:2001:db8::1]'))
     },
+    {
+        rule: 'trace/received-syntax',
+        about: 'stray character after an IPv6 address',
+        bad: received(stamp.replace('example.net', '2001:db8::1').replace('id 1', 'pid: 1')),
+        at: ':'
+    },
+    { rule: 'trace/received-syntax', about: 'time without a comment', bad: received(stamp.replace('id 1', 'id 10:20:30')), at: ':' },
     { rule: 'trace/received-syntax', about: 'stray character', bad: received(stamp.replace('id 1', 'pid: 1')), at: ':' },
     { rule: 'trace/received-syntax', about: 'open comment', bad: received(stamp.replace('192.0.2.1])', '192.0.2.1]')), at: '(' },
     { rule: 'trace/received-syntax', about: 'bad date', bad: received('from x.example by example.net; yesterday'), at: 'yesterday' },

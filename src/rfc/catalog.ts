@@ -26,6 +26,7 @@ export const catalog = {
         group: 'format',
         severity: 'error',
         title: 'Line is longer than 998 octets',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -41,6 +42,7 @@ export const catalog = {
         group: 'format',
         severity: 'warning',
         title: 'Line is longer than 78 characters',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -56,6 +58,7 @@ export const catalog = {
         group: 'format',
         severity: 'error',
         title: 'CR or LF appears on its own, not as CRLF',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -79,6 +82,7 @@ export const catalog = {
         group: 'format',
         severity: 'warning',
         title: 'Control character in a text body',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -94,6 +98,7 @@ export const catalog = {
         group: 'format',
         severity: 'error',
         title: 'Header section does not end with an empty line',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -117,6 +122,7 @@ export const catalog = {
         group: 'header',
         severity: 'error',
         title: 'Field name has a character outside printable ASCII',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -132,6 +138,7 @@ export const catalog = {
         group: 'header',
         severity: 'error',
         title: 'White space between field name and colon',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -147,6 +154,7 @@ export const catalog = {
         group: 'header',
         severity: 'error',
         title: 'Folded line is made up of white space only',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -162,6 +170,7 @@ export const catalog = {
         group: 'header',
         severity: 'error',
         title: 'Non-ASCII octets in a header that is not valid UTF-8',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -177,6 +186,7 @@ export const catalog = {
         group: 'header',
         severity: 'error',
         title: 'Date or From is missing',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -192,6 +202,7 @@ export const catalog = {
         group: 'header',
         severity: 'error',
         title: 'Field appears more often than allowed',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -207,6 +218,7 @@ export const catalog = {
         group: 'header',
         severity: 'error',
         title: 'Line in the header section is not a field',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -222,6 +234,7 @@ export const catalog = {
         group: 'header',
         severity: 'warning',
         title: 'Trace or Resent fields are not in a block at the top',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -237,6 +250,7 @@ export const catalog = {
         group: 'header',
         severity: 'warning',
         title: 'Header has UTF-8 text, which not every mail server accepts',
+        optional: false,
         citations: {
             default: {
                 rfc: 6532,
@@ -252,6 +266,7 @@ export const catalog = {
         group: 'header',
         severity: 'warning',
         title: 'Encoded-words mixed into a UTF-8 header section',
+        optional: false,
         citations: {
             default: {
                 rfc: 6532,
@@ -267,6 +282,7 @@ export const catalog = {
         group: 'header',
         severity: 'warning',
         title: 'UTF-8 header value is not in NFC form',
+        optional: false,
         citations: {
             default: {
                 rfc: 6532,
@@ -282,6 +298,7 @@ export const catalog = {
         group: 'header',
         severity: 'error',
         title: 'Value is only valid under the obsolete grammar',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -297,6 +314,7 @@ export const catalog = {
         group: 'date',
         severity: 'error',
         title: 'Date does not match date-time',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -312,6 +330,7 @@ export const catalog = {
         group: 'date',
         severity: 'error',
         title: 'Weekday, day, time or zone is impossible',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -359,6 +378,7 @@ export const catalog = {
         group: 'date',
         severity: 'error',
         title: 'Year has fewer than four digits',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -374,6 +394,7 @@ export const catalog = {
         group: 'date',
         severity: 'error',
         title: 'Alphabetic time zone such as GMT or EST',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -389,6 +410,7 @@ export const catalog = {
         group: 'address',
         severity: 'error',
         title: 'Value does not parse as an address list',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -420,6 +442,7 @@ export const catalog = {
         group: 'address',
         severity: 'error',
         title: 'Display name has special characters outside quotes',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -435,6 +458,7 @@ export const catalog = {
         group: 'address',
         severity: 'error',
         title: 'Several From mailboxes but no Sender',
+        optional: false,
         citations: {
             default: {
                 rfc: 6854,
@@ -450,6 +474,7 @@ export const catalog = {
         group: 'address',
         severity: 'warning',
         title: 'Sender repeats the only From mailbox',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -465,6 +490,7 @@ export const catalog = {
         group: 'address',
         severity: 'error',
         title: 'Local part is longer than 64 octets',
+        optional: false,
         citations: {
             default: {
                 rfc: 5321,
@@ -480,6 +506,7 @@ export const catalog = {
         group: 'address',
         severity: 'error',
         title: 'Domain is longer than 255 octets',
+        optional: false,
         citations: {
             default: {
                 rfc: 5321,
@@ -495,6 +522,7 @@ export const catalog = {
         group: 'address',
         severity: 'warning',
         title: 'Local part is quoted without need',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -510,6 +538,7 @@ export const catalog = {
         group: 'address',
         severity: 'warning',
         title: 'Name is given as a comment after the address',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -525,6 +554,7 @@ export const catalog = {
         group: 'address',
         severity: 'warning',
         title: 'Group syntax used in From',
+        optional: false,
         citations: {
             default: {
                 rfc: 6854,
@@ -540,6 +570,7 @@ export const catalog = {
         group: 'ident',
         severity: 'warning',
         title: 'Message-ID is missing',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -555,6 +586,7 @@ export const catalog = {
         group: 'ident',
         severity: 'error',
         title: 'Message-ID does not match msg-id',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -570,6 +602,7 @@ export const catalog = {
         group: 'ident',
         severity: 'error',
         title: 'References or In-Reply-To has something other than msg-ids',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -585,6 +618,7 @@ export const catalog = {
         group: 'ident',
         severity: 'warning',
         title: 'In-Reply-To without References, or the reverse',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -600,6 +634,7 @@ export const catalog = {
         group: 'ident',
         severity: 'error',
         title: 'Content-ID does not match msg-id',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -615,6 +650,7 @@ export const catalog = {
         group: 'ident',
         severity: 'error',
         title: 'Two parts share a Content-ID',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -630,6 +666,23 @@ export const catalog = {
         group: 'trace',
         severity: 'error',
         title: 'Received does not match its grammar',
+        optional: false,
+        citations: {
+            default: {
+                rfc: 5322,
+                section: '3.6.7',
+                sectionTitle: 'Trace Fields',
+                paragraph: 5,
+                text: 'received        =   "Received:" *received-token ";" date-time CRLF',
+                quote: 'received = "Received:" *received-token ";" date-time CRLF'
+            }
+        }
+    },
+    'trace/received-ipv6': {
+        group: 'trace',
+        severity: 'error',
+        title: 'Received has an IPv6 address without brackets',
+        optional: true,
         citations: {
             default: {
                 rfc: 5322,
@@ -645,6 +698,7 @@ export const catalog = {
         group: 'trace',
         severity: 'error',
         title: 'Received uses an obsolete date form',
+        optional: false,
         citations: {
             default: {
                 rfc: 5321,
@@ -660,6 +714,7 @@ export const catalog = {
         group: 'trace',
         severity: 'error',
         title: 'Return-Path is not a path',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -675,6 +730,7 @@ export const catalog = {
         group: 'trace',
         severity: 'error',
         title: 'Resent block lacks Resent-From or Resent-Date',
+        optional: false,
         citations: {
             default: {
                 rfc: 5322,
@@ -690,6 +746,7 @@ export const catalog = {
         group: 'encword',
         severity: 'error',
         title: 'Encoded-word is longer than 75 characters',
+        optional: false,
         citations: {
             default: {
                 rfc: 2047,
@@ -705,6 +762,7 @@ export const catalog = {
         group: 'encword',
         severity: 'error',
         title: 'Line with an encoded-word is longer than 76 characters',
+        optional: false,
         citations: {
             default: {
                 rfc: 2047,
@@ -720,6 +778,7 @@ export const catalog = {
         group: 'encword',
         severity: 'error',
         title: 'Raw space or tab inside an encoded-word',
+        optional: false,
         citations: {
             default: {
                 rfc: 2047,
@@ -735,6 +794,7 @@ export const catalog = {
         group: 'encword',
         severity: 'error',
         title: 'Encoded-word touches the text next to it',
+        optional: false,
         citations: {
             default: {
                 rfc: 2047,
@@ -758,6 +818,7 @@ export const catalog = {
         group: 'encword',
         severity: 'error',
         title: 'Encoded-word in a display name has a character that must be encoded',
+        optional: false,
         citations: {
             default: {
                 rfc: 2047,
@@ -773,6 +834,7 @@ export const catalog = {
         group: 'encword',
         severity: 'error',
         title: 'Encoded-word inside an address',
+        optional: false,
         citations: {
             default: {
                 rfc: 2047,
@@ -788,6 +850,7 @@ export const catalog = {
         group: 'encword',
         severity: 'error',
         title: 'Encoded-word inside a quoted string',
+        optional: false,
         citations: {
             default: {
                 rfc: 2047,
@@ -803,6 +866,7 @@ export const catalog = {
         group: 'encword',
         severity: 'error',
         title: 'Encoded-word in Received',
+        optional: false,
         citations: {
             default: {
                 rfc: 2047,
@@ -818,6 +882,7 @@ export const catalog = {
         group: 'encword',
         severity: 'error',
         title: 'Encoded-word in a MIME parameter, usually a filename',
+        optional: false,
         citations: {
             default: {
                 rfc: 2047,
@@ -833,6 +898,7 @@ export const catalog = {
         group: 'encword',
         severity: 'error',
         title: 'Character is split across two encoded-words',
+        optional: false,
         citations: {
             default: {
                 rfc: 2047,
@@ -848,6 +914,7 @@ export const catalog = {
         group: 'encword',
         severity: 'error',
         title: 'Looks like an encoded-word but is not valid',
+        optional: false,
         citations: {
             default: {
                 rfc: 2047,
@@ -863,6 +930,7 @@ export const catalog = {
         group: 'mime',
         severity: 'error',
         title: 'MIME fields present but no MIME-Version',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -878,6 +946,7 @@ export const catalog = {
         group: 'mime',
         severity: 'error',
         title: 'MIME field appears more than once',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -901,6 +970,7 @@ export const catalog = {
         group: 'mime',
         severity: 'error',
         title: 'MIME-Version is not 1.0',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -916,6 +986,7 @@ export const catalog = {
         group: 'mime',
         severity: 'error',
         title: 'Content-Type does not match its grammar',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -939,6 +1010,7 @@ export const catalog = {
         group: 'mime',
         severity: 'error',
         title: 'Parameter value needs quotes',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -954,6 +1026,7 @@ export const catalog = {
         group: 'mime',
         severity: 'error',
         title: 'RFC 2231 sections have a gap or leading zero',
+        optional: false,
         citations: {
             default: {
                 rfc: 2231,
@@ -969,6 +1042,7 @@ export const catalog = {
         group: 'mime',
         severity: 'error',
         title: 'Extended parameter lacks its quote delimiters',
+        optional: false,
         citations: {
             default: {
                 rfc: 2231,
@@ -984,6 +1058,7 @@ export const catalog = {
         group: 'mime',
         severity: 'warning',
         title: 'Unknown top-level type without an X- prefix',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -999,6 +1074,7 @@ export const catalog = {
         group: 'mime',
         severity: 'error',
         title: 'Content-Disposition does not match its grammar',
+        optional: false,
         citations: {
             default: {
                 rfc: 2183,
@@ -1022,6 +1098,7 @@ export const catalog = {
         group: 'mime',
         severity: 'error',
         title: 'Date parameter is not a quoted date-time',
+        optional: false,
         citations: {
             default: {
                 rfc: 2183,
@@ -1037,6 +1114,7 @@ export const catalog = {
         group: 'mime',
         severity: 'error',
         title: 'message/external-body without Content-ID',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -1052,6 +1130,7 @@ export const catalog = {
         group: 'mime',
         severity: 'error',
         title: 'message/partial lacks its id or number',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1067,6 +1146,7 @@ export const catalog = {
         group: 'multipart',
         severity: 'error',
         title: 'No boundary parameter',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1082,6 +1162,7 @@ export const catalog = {
         group: 'multipart',
         severity: 'error',
         title: 'Boundary is longer than 70 characters',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1097,6 +1178,7 @@ export const catalog = {
         group: 'multipart',
         severity: 'error',
         title: 'Boundary has a character outside bchars',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1112,6 +1194,7 @@ export const catalog = {
         group: 'multipart',
         severity: 'error',
         title: 'No boundary delimiter found in the body',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1127,6 +1210,7 @@ export const catalog = {
         group: 'multipart',
         severity: 'error',
         title: 'Closing boundary delimiter is missing',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1142,6 +1226,7 @@ export const catalog = {
         group: 'multipart',
         severity: 'error',
         title: 'Nested parts use the same or a prefix boundary',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1157,6 +1242,7 @@ export const catalog = {
         group: 'multipart',
         severity: 'note',
         title: 'Text before the first or after the last delimiter',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1172,6 +1258,7 @@ export const catalog = {
         group: 'multipart',
         severity: 'warning',
         title: 'Rich format comes before the plain one',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1187,6 +1274,7 @@ export const catalog = {
         group: 'multipart',
         severity: 'error',
         title: 'multipart/related without a type parameter',
+        optional: false,
         citations: {
             default: {
                 rfc: 2387,
@@ -1202,6 +1290,7 @@ export const catalog = {
         group: 'multipart',
         severity: 'error',
         title: 'Related parts share Content-ID or Content-Location',
+        optional: false,
         citations: {
             default: {
                 rfc: 2557,
@@ -1217,6 +1306,7 @@ export const catalog = {
         group: 'multipart',
         severity: 'error',
         title: 'Embedded message has no From, Subject or Date',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1232,6 +1322,7 @@ export const catalog = {
         group: 'encoding',
         severity: 'error',
         title: 'Unknown Content-Transfer-Encoding without X-',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -1247,6 +1338,7 @@ export const catalog = {
         group: 'encoding',
         severity: 'error',
         title: 'multipart or message part is base64 or quoted-printable',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -1262,6 +1354,7 @@ export const catalog = {
         group: 'encoding',
         severity: 'error',
         title: '8-bit data in a part labelled 7bit',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -1277,6 +1370,7 @@ export const catalog = {
         group: 'encoding',
         severity: 'error',
         title: 'Quoted-printable escape uses lowercase hex',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -1292,6 +1386,7 @@ export const catalog = {
         group: 'encoding',
         severity: 'error',
         title: '"=" not followed by two hex digits or a line break',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -1307,6 +1402,7 @@ export const catalog = {
         group: 'encoding',
         severity: 'error',
         title: 'Quoted-printable line is longer than 76 characters',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -1322,6 +1418,7 @@ export const catalog = {
         group: 'encoding',
         severity: 'error',
         title: 'Quoted-printable line ends in a raw space or tab',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -1337,6 +1434,7 @@ export const catalog = {
         group: 'encoding',
         severity: 'error',
         title: 'Control or 8-bit octet in quoted-printable data',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -1352,6 +1450,7 @@ export const catalog = {
         group: 'encoding',
         severity: 'error',
         title: 'Base64 line is longer than 76 characters',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -1367,6 +1466,7 @@ export const catalog = {
         group: 'encoding',
         severity: 'error',
         title: 'Base64 data is damaged',
+        optional: false,
         citations: {
             default: {
                 rfc: 2045,
@@ -1390,6 +1490,7 @@ export const catalog = {
         group: 'charset',
         severity: 'error',
         title: 'Non-ASCII text without a charset',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1405,6 +1506,7 @@ export const catalog = {
         group: 'charset',
         severity: 'warning',
         title: 'Charset name is not registered with IANA',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1420,6 +1522,7 @@ export const catalog = {
         group: 'charset',
         severity: 'error',
         title: 'Text does not decode in its declared charset',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1435,6 +1538,7 @@ export const catalog = {
         group: 'charset',
         severity: 'note',
         title: 'Pure ASCII text declared as a larger charset',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1450,6 +1554,7 @@ export const catalog = {
         group: 'charset',
         severity: 'error',
         title: 'Encoded text uses line breaks other than CRLF',
+        optional: false,
         citations: {
             default: {
                 rfc: 2046,
@@ -1465,6 +1570,7 @@ export const catalog = {
         group: 'charset',
         severity: 'warning',
         title: 'format=flowed line needs space-stuffing',
+        optional: false,
         citations: {
             default: {
                 rfc: 3676,
@@ -1480,6 +1586,7 @@ export const catalog = {
         group: 'charset',
         severity: 'warning',
         title: 'Flowed line runs into another quote depth',
+        optional: false,
         citations: {
             default: {
                 rfc: 3676,
@@ -1495,6 +1602,7 @@ export const catalog = {
         group: 'charset',
         severity: 'warning',
         title: 'DelSp used without format=flowed',
+        optional: false,
         citations: {
             default: {
                 rfc: 3676,
@@ -1510,6 +1618,7 @@ export const catalog = {
         group: 'list',
         severity: 'error',
         title: 'List field value is not an angle-bracketed URL',
+        optional: false,
         citations: {
             default: {
                 rfc: 2369,
@@ -1525,6 +1634,7 @@ export const catalog = {
         group: 'list',
         severity: 'error',
         title: 'White space inside the angle brackets',
+        optional: false,
         citations: {
             default: {
                 rfc: 2369,
@@ -1540,6 +1650,7 @@ export const catalog = {
         group: 'list',
         severity: 'error',
         title: 'List-Id is longer than 255 octets',
+        optional: false,
         citations: {
             default: {
                 rfc: 2919,
@@ -1555,6 +1666,7 @@ export const catalog = {
         group: 'list',
         severity: 'error',
         title: 'More than one List-Id',
+        optional: false,
         citations: {
             default: {
                 rfc: 2919,
@@ -1570,6 +1682,7 @@ export const catalog = {
         group: 'list',
         severity: 'error',
         title: 'One-click unsubscribe without an HTTPS address',
+        optional: false,
         citations: {
             default: {
                 rfc: 8058,
@@ -1585,6 +1698,7 @@ export const catalog = {
         group: 'list',
         severity: 'error',
         title: 'List-Unsubscribe-Post has the wrong value',
+        optional: false,
         citations: {
             default: {
                 rfc: 8058,
@@ -1600,6 +1714,7 @@ export const catalog = {
         group: 'list',
         severity: 'error',
         title: 'DKIM h= does not cover the one-click fields',
+        optional: false,
         citations: {
             default: {
                 rfc: 8058,
@@ -1623,6 +1738,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'DKIM tag list has a duplicate or malformed tag',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1662,6 +1778,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'DKIM v= is not 1',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1677,6 +1794,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'Required DKIM tag is missing',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1748,6 +1866,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'From is not in h=',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1763,6 +1882,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'Signature uses rsa-sha1',
+        optional: false,
         citations: {
             default: {
                 rfc: 8301,
@@ -1778,6 +1898,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'i= is outside the d= domain',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1801,6 +1922,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'x= is not later than t=',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1816,6 +1938,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'l= is larger than the body',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1831,6 +1954,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'Body does not match the signed hash',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1846,6 +1970,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'Signature does not verify',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1861,6 +1986,7 @@ export const catalog = {
         group: 'auth',
         severity: 'warning',
         title: 'Signature has expired at the time of checking',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1876,6 +2002,7 @@ export const catalog = {
         group: 'auth',
         severity: 'warning',
         title: 'Signature is dated later than the time of checking',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1891,6 +2018,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'No key record in DNS for the selector',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1906,6 +2034,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'Key record is malformed or does not fit the signature',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1937,6 +2066,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'Key has been revoked',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1952,6 +2082,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'RSA key is shorter than 1024 bits',
+        optional: false,
         citations: {
             default: {
                 rfc: 8301,
@@ -1967,6 +2098,7 @@ export const catalog = {
         group: 'auth',
         severity: 'warning',
         title: 'RSA key is shorter than 2048 bits',
+        optional: false,
         citations: {
             default: {
                 rfc: 8301,
@@ -1982,6 +2114,7 @@ export const catalog = {
         group: 'auth',
         severity: 'note',
         title: 'DNS did not answer, so the signature was not checked',
+        optional: false,
         citations: {
             default: {
                 rfc: 6376,
@@ -1997,6 +2130,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'ARC set lacks one of its three fields',
+        optional: false,
         citations: {
             default: {
                 rfc: 8617,
@@ -2012,6 +2146,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'ARC-Seal has an h= tag',
+        optional: false,
         citations: {
             default: {
                 rfc: 8617,
@@ -2027,6 +2162,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'cv= does not fit its position in the chain',
+        optional: false,
         citations: {
             default: {
                 rfc: 8617,
@@ -2058,6 +2194,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'ARC instance numbers have a gap',
+        optional: false,
         citations: {
             default: {
                 rfc: 8617,
@@ -2073,6 +2210,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'More than 50 ARC sets',
+        optional: false,
         citations: {
             default: {
                 rfc: 8617,
@@ -2088,6 +2226,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'Newest ARC-Message-Signature does not verify',
+        optional: false,
         citations: {
             default: {
                 rfc: 8617,
@@ -2103,6 +2242,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'An ARC-Seal does not verify',
+        optional: false,
         citations: {
             default: {
                 rfc: 8617,
@@ -2118,6 +2258,7 @@ export const catalog = {
         group: 'auth',
         severity: 'error',
         title: 'Authentication-Results does not match its grammar',
+        optional: false,
         citations: {
             default: {
                 rfc: 8601,
@@ -2133,6 +2274,7 @@ export const catalog = {
         group: 'secure',
         severity: 'error',
         title: 'multipart/signed does not have two parts',
+        optional: false,
         citations: {
             default: {
                 rfc: 1847,
@@ -2148,6 +2290,7 @@ export const catalog = {
         group: 'secure',
         severity: 'error',
         title: 'protocol or micalg parameter is missing',
+        optional: false,
         citations: {
             default: {
                 rfc: 1847,
@@ -2163,6 +2306,7 @@ export const catalog = {
         group: 'secure',
         severity: 'error',
         title: 'OpenPGP signature part has the wrong type',
+        optional: false,
         citations: {
             default: {
                 rfc: 3156,
@@ -2178,6 +2322,7 @@ export const catalog = {
         group: 'secure',
         severity: 'error',
         title: 'micalg is not a pgp- hash name',
+        optional: false,
         citations: {
             default: {
                 rfc: 3156,
@@ -2193,6 +2338,7 @@ export const catalog = {
         group: 'secure',
         severity: 'error',
         title: 'OpenPGP container does not have its two parts',
+        optional: false,
         citations: {
             default: {
                 rfc: 3156,
@@ -2208,6 +2354,7 @@ export const catalog = {
         group: 'secure',
         severity: 'warning',
         title: 'Signed content is not 7-bit',
+        optional: false,
         citations: {
             default: {
                 rfc: 1847,
@@ -2231,6 +2378,7 @@ export const catalog = {
         group: 'report',
         severity: 'error',
         title: 'multipart/report without report-type',
+        optional: false,
         citations: {
             default: {
                 rfc: 6522,
@@ -2246,6 +2394,7 @@ export const catalog = {
         group: 'report',
         severity: 'error',
         title: 'Delivery status lacks a required field',
+        optional: false,
         citations: {
             default: {
                 rfc: 3464,
@@ -2285,6 +2434,7 @@ export const catalog = {
         group: 'report',
         severity: 'error',
         title: 'Status code is malformed',
+        optional: false,
         citations: {
             default: {
                 rfc: 3464,
@@ -2300,6 +2450,7 @@ export const catalog = {
         group: 'report',
         severity: 'error',
         title: 'Read receipt lacks Final-Recipient or Disposition',
+        optional: false,
         citations: {
             default: {
                 rfc: 8098,
@@ -2323,6 +2474,7 @@ export const catalog = {
         group: 'report',
         severity: 'error',
         title: 'Read receipt asks for a read receipt',
+        optional: false,
         citations: {
             default: {
                 rfc: 8098,
@@ -2338,6 +2490,7 @@ export const catalog = {
         group: 'report',
         severity: 'error',
         title: 'Abuse report lacks a required field',
+        optional: false,
         citations: {
             default: {
                 rfc: 5965,
@@ -2353,6 +2506,7 @@ export const catalog = {
         group: 'report',
         severity: 'error',
         title: 'More than one Auto-Submitted field',
+        optional: false,
         citations: {
             default: {
                 rfc: 3834,

@@ -98,6 +98,19 @@ describe('lint', () => {
         assert.equal(errors, all.errors);
     });
 
+    it('leaves optional rules off until they are turned on', async () => {
+        const stamp = (address: string) =>
+            mail().replace(/^/, `Received: from a.example by ${address} with ESMTP id 1;\r\n Fri, 21 Nov 1997 09:55:06 -0600\r\n`);
+        const rules = async (address: string, options = {}) => (await run(stamp(address), options)).findings.map(({ rule }) => rule);
+        for (const address of ['2001:db8::1', '2002:a05:6512:3d0b:0:0:0:1', '::1', 'IPv6:2001:db8::1', '::ffff:192.0.2.1']) {
+            assert.deepEqual(await rules(address), [], address);
+            assert.deepEqual(await rules(address, { on: ['trace/received-ipv6'] }), ['trace/received-ipv6'], address);
+        }
+        assert.deepEqual(await rules('2001:db8::1', { on: ['trace'], off: ['trace/received-ipv6'] }), []);
+        assert.deepEqual(await rules('10:20:30'), ['trace/received-syntax']);
+        await assert.rejects(run(mail(), { on: ['nothing'] }), /Unknown rule: nothing/);
+    });
+
     it('turns off rules and groups', async () => {
         const message = mail(['Date:', 'To: nobody']);
         const rules = async (...off: string[]) => (await run(message, { off })).findings.map(({ rule }) => rule);

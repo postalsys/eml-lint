@@ -198,7 +198,7 @@ async function checkEntry(corpus: Corpus, entry: Entry, stats: Stats): Promise<v
     const message = corpus.read(entry.file);
     const problem = (text: string): void => void stats.problems.push(`${entry.id}: ${text}`);
     const start = performance.now();
-    const result = await lint(message, { resolver: resolverFromCache(corpus.dns), curTime: NOW });
+    const result = await lint(message, { on: ['trace/received-ipv6'], resolver: resolverFromCache(corpus.dns), curTime: NOW });
     const time = performance.now() - start;
     if (time > MAX_MILLISECONDS) {
         problem(`took ${Math.round(time)} ms`);

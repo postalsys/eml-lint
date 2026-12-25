@@ -79,6 +79,8 @@ export type Resolver = (name: string, type: string) => Promise<unknown>;
 export interface LintOptions {
     /** Accept a file that uses LF for all its line endings */
     allowLf?: boolean | undefined;
+    /** Rules to turn on that are off by default, by id or by group. `off` wins when a rule is in both. */
+    on?: readonly string[] | undefined;
     /** Rules to turn off, by id or by group such as "list" */
     off?: readonly string[] | undefined;
     /** Look up DKIM keys in DNS. Needs Node.js or a resolver. */

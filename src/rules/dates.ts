@@ -108,13 +108,11 @@ function checkReceived(context: Context, field: Field): void {
         fail(context.valueSpan(field), 'Received has no semicolon followed by a date', `...; ${EXAMPLE}`);
         return;
     }
-    const wrong = tokens.find(token => token.start < separator.start && (!token.closed || (token.type === 'special' && !/[<>@.]/.test(token.text))));
-    const address = wrong && bareIpv6(text, wrong.start);
-    if (address) {
-        fail(address, 'Received has an IPv6 address outside of brackets', `[IPv6:${context.slice(address)}]`);
-    } else if (wrong) {
-        fail(wrong, wrong.closed ? `Received has a ${wrong.text} outside of a comment or quotes` : `The ${wrong.text} in Received is not closed`);
-    }
+    checkReceivedTokens(
+        context,
+        tokens.filter(({ start }) => start < separator.start),
+        fail
+    );
     const date = parseDate(text, separator.end, field.valueEnd);
     if (!date) {
         const rest = tokens.filter(token => token.start > separator.start && !isFiller(token));
@@ -125,11 +123,43 @@ function checkReceived(context: Context, field: Field): void {
     checkReceivedDate(context, date, { start: separator.end, end: field.valueEnd });
 }
 
-// The IPv6 address around a colon, if there is one
+function checkReceivedTokens(context: Context, tokens: Token[], fail: (span: Span, message: string) => void): void {
+    let address: Span | null = null;
+    for (const token of tokens) {
+        if ((token.closed && (token.type !== 'special' || /[<>@.]/.test(token.text))) || token.start < (address?.end ?? 0)) {
+            continue;
+        }
+        const next = token.text === ':' ? bareIpv6(context.text, token.start) : null;
+        if (!next) {
+            fail(token, token.closed ? `Received has a ${token.text} outside of a comment or quotes` : `The ${token.text} in Received is not closed`);
+            return;
+        }
+        if (!address) {
+            const found = context.slice(next);
+            context.report('trace/received-ipv6', next, 'Received has an IPv6 address outside of brackets', {
+                found,
+                expected: `[IPv6:${found.replace(/^IPv6:/i, '')}]`
+            });
+        }
+        address = next;
+    }
+}
+
+// "IPv6:" and the longest form of an address
+const MAX_IPV6 = 50;
+
+// The IPv6 address around a colon, if there is one. A time such as 10:20:30 is not.
 function bareIpv6(text: string, colon: number): Span | null {
-    const before = (/[0-9a-f:]*$/i.exec(text.slice(Math.max(0, colon - 40), colon)) as RegExpExecArray)[0];
-    const after = (/^[0-9a-f:.]*/i.exec(text.slice(colon, colon + 40)) as RegExpExecArray)[0].replace(/\.$/, '');
-    return (before + after).split(':').length > 2 ? { start: colon - before.length, end: colon + after.length } : null;
+    const before = (/[0-9a-z:.]*$/i.exec(text.slice(Math.max(0, colon - MAX_IPV6), colon)) as RegExpExecArray)[0];
+    const after = (/^[0-9a-z:.]*/i.exec(text.slice(colon, colon + MAX_IPV6)) as RegExpExecArray)[0].replace(/\.$/, '');
+    const groups = (before + after).replace(/^IPv6:/i, '').split('::');
+    const parts = groups.flatMap(group => (group ? group.split(':') : []));
+    const hasIpv4 = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(parts[parts.length - 1] ?? '');
+    const size = parts.length + (hasIpv4 ? 1 : 0);
+    const isAddress =
+        (hasIpv4 ? parts.slice(0, -1) : parts).every(part => /^[0-9a-f]{1,4}$/i.test(part)) &&
+        (groups.length === 1 ? size === 8 : groups.length === 2 && size < 8);
+    return isAddress ? { start: colon - before.length, end: colon + after.length } : null;
 }
 
 function checkReceivedDate(context: Context, date: ParsedDate, span: Span): void {

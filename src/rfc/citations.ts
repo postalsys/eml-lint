@@ -14,6 +14,8 @@ export interface Rule {
     group: string;
     severity: Severity;
     title: string;
+    /** Only runs when it is turned on */
+    optional: boolean;
     /** The paragraph the rule is based on, and others it can cite */
     citations: CitedParagraph[];
 }
@@ -48,12 +50,13 @@ export function reference(rule: RuleId, citation = 'default'): RfcReference {
 }
 
 export function describeRule(id: RuleId): Rule {
-    const { group, severity, title, citations } = catalog[id];
+    const { group, severity, title, optional, citations } = catalog[id];
     return {
         id,
         group,
         severity,
         title,
+        optional,
         citations: Object.values(citations as unknown as Record<string, CatalogCitation>).map(entry => ({ ...toReference(entry), text: entry.text }))
     };
 }

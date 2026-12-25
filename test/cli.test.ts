@@ -117,6 +117,14 @@ describe('command line', { concurrency: 4 }, () => {
         assert.equal(file?.totals['dkim/future'], 2);
     });
 
+    it('turns on optional rules', async () => {
+        const file = save('ipv6.eml', `Received: by 2001:db8::1 with ESMTP id 1; Fri, 21 Nov 1997 09:55:06 -0600\r\n${mail()}`);
+        assert.equal((await cli([file])).code, 0);
+        assert.match((await cli(['--on', 'trace/received-ipv6', file])).stdout, /expected: \[IPv6:2001:db8::1\]/);
+        assert.match((await cli(['--explain', 'trace/received-ipv6'])).stdout, /off by default/);
+        assert.equal((await cli(['--on', 'nothing', file])).code, 2);
+    });
+
     it('turns off rules', async () => {
         assert.equal((await cli(['--off', 'address/syntax', bad])).code, 0);
         assert.equal((await cli(['--off', 'list', '--off', 'address', bad])).code, 0);

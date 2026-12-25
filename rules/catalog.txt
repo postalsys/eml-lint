@@ -6,6 +6,7 @@
 #
 # Levels: E error (MUST, or the grammar), W warning (SHOULD), I note. RFCs that predate RFC 2119 use
 # lowercase words, so the level of their rules was set by reading the text around the quote.
+# A level with "off" after it is for a rule that only runs when it is turned on.
 # A quote that is not in the RFC, or is no longer found in the same place, fails the build.
 
 @ format | Bytes and lines
@@ -59,6 +60,7 @@ ident/content-id-syntax | E | Content-ID does not match msg-id | 2045 | id := "C
 ident/content-id-duplicate | E | Two parts share a Content-ID | 2045 | Content-ID values must be generated to be world-unique
 @ trace | Trace and resent blocks
 trace/received-syntax | E | Received does not match its grammar | 5322 | received = "Received:" *received-token ";" date-time CRLF
+trace/received-ipv6 | E off | Received has an IPv6 address without brackets | 5322 | received = "Received:" *received-token ";" date-time CRLF
 trace/received-obsolete-date | E | Received uses an obsolete date form | 5321 | are prohibited in SMTP and MUST NOT be used
 trace/return-path-syntax | E | Return-Path is not a path | 5322 | return = "Return-Path:" path CRLF
 trace/resent-required | E | Resent block lacks Resent-From or Resent-Date | 5322 | the "Resent-From:" and "Resent-Date:" fields MUST be sent

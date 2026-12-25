@@ -24,8 +24,9 @@ export function readCatalog() {
             rules[rules.length - 1].citations.push({ name, rfc: Number(rfc), quote: quote.join(' | ') });
             continue;
         }
-        const [id, level, title, rfc, ...quote] = cells;
-        if (!LEVELS[level] || rules.some(rule => rule.id === id)) {
+        const [id, levelCell, title, rfc, ...quote] = cells;
+        const [level, state] = levelCell.split(' ');
+        if (!LEVELS[level] || (state && state !== 'off') || rules.some(rule => rule.id === id)) {
             throw new Error(`rules/catalog.txt: bad level or duplicate id in "${line}"`);
         }
         rules.push({
@@ -33,6 +34,7 @@ export function readCatalog() {
             group: groups[groups.length - 1].id,
             severity: LEVELS[level],
             title,
+            optional: state === 'off',
             citations: [{ name: 'default', rfc: Number(rfc), quote: quote.join(' | ') }]
         });
     }

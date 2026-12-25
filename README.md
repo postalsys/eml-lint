@@ -15,7 +15,7 @@ newsletter.eml
   1 error, 0 warnings
 ```
 
-There are 138 rules from 27 RFCs. They cover the message format, dates, addresses, encoded-words, MIME structure, transfer encodings, character sets, mailing list fields, S/MIME and OpenPGP containers, delivery reports, and DKIM and ARC signatures. The module has no dependencies.
+There are 139 rules from 27 RFCs. They cover the message format, dates, addresses, encoded-words, MIME structure, transfer encodings, character sets, mailing list fields, S/MIME and OpenPGP containers, delivery reports, and DKIM and ARC signatures. The module has no dependencies.
 
 ## Severities
 
@@ -24,6 +24,8 @@ There are 138 rules from 27 RFCs. They cover the message format, dates, addresse
 | error    | Breaks a MUST or the grammar. Syntax that the RFC calls obsolete is included. |
 | warning  | Goes against a SHOULD                                                         |
 | note     | Allowed, but worth knowing                                                    |
+
+One rule is off by default. `trace/received-ipv6` reports IPv6 addresses without brackets in Received fields. The RFC does not allow them, but large providers write them into most messages, and a sender cannot change that. Turn it on with `--on trace/received-ipv6`.
 
 ## Command line
 
@@ -41,6 +43,7 @@ cat message.eml | npx @postalsys/eml-lint
 | `--no-color`         | Prints without colors                                         |
 | `--explain <rule>`   | Prints a rule with the RFC paragraphs behind it               |
 | `--list-rules`       | Prints all rules                                              |
+| `--on <rule>`        | Turns on a rule that is off by default. Can be repeated.      |
 | `--off <rule>`       | Turns off a rule, or a group such as `list`. Can be repeated. |
 | `--allow-lf`         | Accepts files that use LF line endings                        |
 | `--max-warnings <n>` | Exits with 1 when there are more warnings than this           |
@@ -73,6 +76,7 @@ console.log(formatText('message.eml', result));
 | Option       | Default |                                                                                                     |
 | ------------ | ------- | --------------------------------------------------------------------------------------------------- |
 | `allowLf`    | `false` | Accept a file that uses LF for all its line endings                                                 |
+| `on`         |         | Array of rules or groups to turn on that are off by default                                         |
 | `off`        |         | Array of rules or groups to turn off                                                                |
 | `dns`        | `false` | Look up DKIM keys in DNS                                                                            |
 | `resolver`   |         | Function with the signature of `dns.promises.resolve`, used in place of DNS. Turns on verification. |

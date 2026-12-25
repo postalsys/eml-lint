@@ -35,6 +35,16 @@ export function excerpt(value: string): string {
 
 export const plural = (count: number, one: string, many = `${one}s`): string => `${count} ${count === 1 ? one : many}`;
 
+function expandRules(names: readonly string[] = []): RuleId[] {
+    return names.flatMap(name => {
+        const rules = rulesMatching(name);
+        if (!rules.length) {
+            throw new TypeError(`Unknown rule: ${name}`);
+        }
+        return rules;
+    });
+}
+
 /** What the rules work with: the message, its tree and the list of findings */
 export class Context {
     readonly source: Source;
@@ -58,15 +68,9 @@ export class Context {
         this.entities = [...walk(tree.root)];
         this.messages = this.entities.filter(({ isMessage }) => isMessage);
         this.options = options;
-        this.off = new Set(
-            (options.off ?? []).flatMap(name => {
-                const rules = rulesMatching(name);
-                if (!rules.length) {
-                    throw new TypeError(`Unknown rule: ${name}`);
-                }
-                return rules;
-            })
-        );
+        const on = new Set(expandRules(options.on));
+        const optional = (Object.keys(catalog) as RuleId[]).filter(rule => catalog[rule].optional && !on.has(rule));
+        this.off = new Set([...optional, ...expandRules(options.off)]);
     }
 
     get allowLf(): boolean {

@@ -119,8 +119,9 @@
         "multipart/rfc822-headers": 4,
         "secure/pgp-micalg": 2,
         "secure/signed-7bit": 15,
+        "trace/received-ipv6": 5205,
         "trace/received-obsolete-date": 182,
-        "trace/received-syntax": 5433,
+        "trace/received-syntax": 418,
         "trace/resent-required": 4,
         "trace/return-path-syntax": 612
     }
