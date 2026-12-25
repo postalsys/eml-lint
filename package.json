@@ -1,6 +1,7 @@
 {
     "name": "@postalsys/eml-lint",
     "version": "0.2.0",
+    "productTitle": "eml-lint",
     "description": "Linter for .eml files that cites the exact RFC paragraph for every problem",
     "type": "module",
     "main": "./dist/cjs/index.js",
@@ -14,7 +15,7 @@
         "./package.json": "./package.json"
     },
     "bin": {
-        "eml-lint": "dist/esm/cli.js"
+        "eml-lint": "dist/cjs/cli.js"
     },
     "files": [
         "dist",
@@ -35,6 +36,8 @@
         "test:coverage": "c8 node --import tsx --test test/*.test.ts test/*/*.test.ts",
         "pretest:cjs": "npm run build",
         "test:cjs": "NODE_OPTIONS=--no-experimental-require-module node test/package/cjs-smoke.cjs",
+        "pretest:pkg": "npm run build",
+        "test:pkg": "node test/package/pkg-smoke.cjs",
         "pretest:e2e": "npm run build && npm run build:web",
         "test:e2e": "playwright test",
         "test:corpus": "node --import tsx scripts/corpus.ts",
@@ -44,6 +47,9 @@
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "prepare": "npm run build",
+        "build-source": "npm ci && rm -rf node_modules",
+        "build-dist": "node -e \"require('fs').accessSync('dist/cjs/cli.js')\" && pkg --compress Brotli package.json && npm ci --ignore-scripts && node winconf.cjs",
+        "build-dist-fast": "node -e \"require('fs').accessSync('dist/cjs/cli.js')\" && pkg package.json && npm ci --ignore-scripts && node winconf.cjs",
         "update": "rm -rf node_modules package-lock.json && ncu -u && npm install"
     },
     "repository": {
@@ -74,6 +80,7 @@
         "@axe-core/playwright": "4.14.1",
         "@playwright/test": "1.66.1",
         "@types/node": "20.19.43",
+        "@yao-pkg/pkg": "6.26.3",
         "ajv": "8.20.0",
         "c8": "12.0.0",
         "esbuild": "0.28.2",
@@ -82,8 +89,24 @@
         "globals": "17.15.1",
         "mailauth": "8.2.3",
         "prettier": "3.10.3",
+        "resedit": "3.1.1",
         "tsx": "4.23.16",
         "typescript": "6.0.3",
         "typescript-eslint": "8.77.0"
+    },
+    "pkg": {
+        "scripts": [
+            "dist/cjs/**/*.js"
+        ],
+        "assets": [
+            "LICENSE"
+        ],
+        "targets": [
+            "node24-linux-x64",
+            "node24-macos-x64",
+            "node24-macos-arm64",
+            "node24-win-x64"
+        ],
+        "outputPath": "ee-dist"
     }
 }

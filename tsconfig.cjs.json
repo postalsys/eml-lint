@@ -6,6 +6,5 @@
         "rootDir": "src",
         "outDir": "dist/cjs"
     },
-    "include": ["src/**/*.ts"],
-    "exclude": ["src/cli.ts"]
+    "include": ["src/**/*.ts"]
 }

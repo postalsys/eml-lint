@@ -30,5 +30,5 @@ if (!process.argv.includes('--generate-only')) {
         }
         fs.writeFileSync(path.join(root, 'dist', format, 'package.json'), JSON.stringify({ type }, null, 4) + '\n');
     }
-    fs.chmodSync(path.join(root, 'dist', 'esm', 'cli.js'), 0o755);
+    fs.chmodSync(path.join(root, 'dist', 'cjs', 'cli.js'), 0o755);
 }

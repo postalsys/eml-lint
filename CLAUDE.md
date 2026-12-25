@@ -26,6 +26,10 @@ Linter for email messages. One engine (`src/lint.ts`) with three outputs: the co
 - `npm run test:corpus`: 12,761 messages, about 10 seconds, needs Node.js 22.15. When counts change, check that the change is meant, then run it with `-- --update` and commit `test/corpus-baseline.json`.
 - `npm run fuzz`: damaged messages
 
+## Executables
+
+`npm run build-dist` builds the executables with `@yao-pkg/pkg` into `ee-dist/`, from the CommonJS build because pkg cannot load ES modules. They are built, signed and attached to the release on a developer machine after the release is out, not in GitHub Actions. `npm run test:pkg` builds and runs them without signatures. `winconf.cjs` sets the icon and the version of the Windows file.
+
 ## Releases
 
 release-please keeps a pull request with the next version and the changelog. Merging it publishes to npm through trusted publishing. Do not change versions or `CHANGELOG.md` by hand.

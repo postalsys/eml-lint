@@ -22,7 +22,7 @@ const save = (name: string, content: string): string => {
 /** Runs the built command, as npx would */
 function cli(args: string[], input?: string): Promise<{ code: number | null; stdout: string; stderr: string }> {
     return new Promise((resolve, reject) => {
-        const child = spawn(process.execPath, [path.join(root, 'dist/esm/cli.js'), ...args], { env: { ...process.env, NO_COLOR: '1' } });
+        const child = spawn(process.execPath, [path.join(root, 'dist/cjs/cli.js'), ...args], { env: { ...process.env, NO_COLOR: '1' } });
         let stdout = '';
         let stderr = '';
         child.stdout.setEncoding('utf8').on('data', chunk => (stdout += chunk));

@@ -11,7 +11,7 @@ const unusedVarsOptions = {
 
 export default defineConfig([
     {
-        ignores: ['node_modules/**', 'coverage/**', 'dist/**', 'site/**', 'plan/**', '.npm-placeholder/**', '.rfc-cache/**', '.corpus/**']
+        ignores: ['node_modules/**', 'coverage/**', 'dist/**', 'ee-dist/**', 'site/**', 'plan/**', '.npm-placeholder/**', '.rfc-cache/**', '.corpus/**']
     },
     {
         files: ['**/*.js', '**/*.cjs', '**/*.ts'],
