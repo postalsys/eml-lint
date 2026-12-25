@@ -1,11 +1,89 @@
 {
     "name": "@postalsys/eml-lint",
     "version": "0.0.2",
-    "description": "Placeholder. The linter for .eml files is published here soon",
-    "main": "index.js",
-    "files": ["index.js"],
-    "repository": { "type": "git", "url": "git+https://github.com/postalsys/eml-lint.git" },
+    "description": "Linter for .eml files that cites the exact RFC paragraph for every problem",
+    "type": "module",
+    "main": "./dist/cjs/index.js",
+    "types": "./dist/cjs/index.d.ts",
+    "exports": {
+        ".": {
+            "import": "./dist/esm/index.js",
+            "require": "./dist/cjs/index.js"
+        },
+        "./schema.json": "./schema.json",
+        "./package.json": "./package.json"
+    },
+    "bin": {
+        "eml-lint": "dist/esm/cli.js"
+    },
+    "files": [
+        "dist",
+        "schema.json",
+        "CHANGELOG.md",
+        "SECURITY.md"
+    ],
+    "scripts": {
+        "build": "node scripts/build.js",
+        "build:web": "node scripts/build-web.js",
+        "citations": "node scripts/build-citations.js",
+        "citations:check": "node scripts/build-citations.js --check",
+        "charsets": "node scripts/build-charsets.js",
+        "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.core.json && tsc -p web/tsconfig.json",
+        "pretest": "npm run build",
+        "test": "node --import tsx --test \"test/**/*.test.ts\"",
+        "pretest:coverage": "npm run build",
+        "test:coverage": "c8 node --import tsx --test \"test/**/*.test.ts\"",
+        "pretest:cjs": "npm run build",
+        "test:cjs": "NODE_OPTIONS=--no-experimental-require-module node test/package/cjs-smoke.cjs",
+        "pretest:e2e": "npm run build && npm run build:web",
+        "test:e2e": "playwright test",
+        "test:corpus": "node --import tsx scripts/corpus.ts",
+        "fuzz": "node --import tsx scripts/fuzz.ts",
+        "lint": "eslint . && npm run typecheck",
+        "lint:fix": "eslint . --fix",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "prepare": "npm run build",
+        "update": "rm -rf node_modules package-lock.json && ncu -u && npm install"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/postalsys/eml-lint.git"
+    },
+    "bugs": {
+        "url": "https://github.com/postalsys/eml-lint/issues"
+    },
+    "homepage": "https://eml-lint.imapkit.com",
+    "keywords": [
+        "email",
+        "eml",
+        "lint",
+        "rfc5322",
+        "mime",
+        "dkim"
+    ],
     "author": "Postal Systems OÜ",
     "license": "MIT-0",
-    "publishConfig": { "access": "public" }
+    "publishConfig": {
+        "access": "public"
+    },
+    "engines": {
+        "node": ">=20"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "4.14.1",
+        "@playwright/test": "1.66.1",
+        "@types/node": "20.19.43",
+        "ajv": "8.20.0",
+        "c8": "12.0.0",
+        "esbuild": "0.28.2",
+        "eslint": "10.17.0",
+        "eslint-config-prettier": "10.2.0",
+        "globals": "17.15.1",
+        "mailauth": "8.2.3",
+        "prettier": "3.10.3",
+        "tsx": "4.23.16",
+        "typescript": "6.0.3",
+        "typescript-eslint": "8.77.0"
+    }
 }

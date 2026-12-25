@@ -14,3 +14,6 @@ site/
 /plan/
 /PLAN.md
 .npm-placeholder/
+src/package-info.ts
+test-results/
+playwright-report/

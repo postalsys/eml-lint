@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <!-- No connections of any kind: the browser enforces that a message stays in this page. -->
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'none'; script-src 'self'; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+        />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="referrer" content="no-referrer" />
+        <meta name="color-scheme" content="light dark" />
+        <title>eml-lint: check an email against the RFCs</title>
+        <meta
+            name="description"
+            content="Checks .eml files against the email RFCs and shows each problem in the message with the paragraph it breaks. Runs in your browser, nothing is uploaded."
+        />
+        <link rel="canonical" href="https://eml-lint.imapkit.com/" />
+        <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="style.css" />
+        <script src="theme.js"></script>
+        <script src="app.js" defer></script>
+    </head>
+    <body>
+        <header class="bar">
+            <h1 class="brand">eml-lint</h1>
+            <div class="file with-message"><b id="name"></b><span id="meta"></span></div>
+            <span class="sp"></span>
+            <button class="btn with-message" id="open" type="button">Open<span class="wide">&nbsp;another</span></button>
+            <details class="menu with-message" id="export">
+                <summary class="btn">Export</summary>
+                <div>
+                    <button type="button" data-format="text">Text report</button>
+                    <button type="button" data-format="json">JSON report</button>
+                </div>
+            </details>
+            <a class="btn plain without-message" href="https://github.com/postalsys/eml-lint" rel="noreferrer">GitHub</a>
+            <button class="btn icon" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor" />
+                </svg>
+            </button>
+        </header>
+
+        <main class="land" id="land">
+            <div>
+                <h2>Check an email against the RFCs</h2>
+                <p class="sub">Every problem is shown at its exact place in the message, with the RFC paragraph it breaks.</p>
+                <p class="failure" id="failure" role="alert" hidden></p>
+                <div class="drop" id="drop">
+                    <b>Drop an .eml file here</b>
+                    <div class="actions">
+                        <button class="btn pri" id="choose" type="button">Choose a file</button>
+                        <button class="btn" id="paste-open" type="button">Paste source</button>
+                    </div>
+                    <p>No file at hand? <button class="link" id="sample" type="button">Open a sample message</button></p>
+                    <input type="file" id="file" accept=".eml,.txt,.mbox,message/rfc822" hidden />
+                </div>
+                <form class="drop paste" id="paste" hidden>
+                    <label for="pasted">Source of the message, with its header</label>
+                    <textarea
+                        id="pasted"
+                        rows="12"
+                        spellcheck="false"
+                        placeholder="From: Jo Lind &lt;jo@example.com&gt;&#10;Date: Fri, 25 Dec 2026 09:14:06 +0000&#10;..."
+                    ></textarea>
+                    <p>Pasting changes line endings, so they are not checked. Open the file to check them too.</p>
+                    <div class="actions">
+                        <button class="btn pri" type="submit">Check message</button>
+                        <button class="btn" id="paste-cancel" type="button">Cancel</button>
+                    </div>
+                </form>
+                <p><button class="link" id="back" type="button" hidden>Back to the open message</button></p>
+                <div class="foot">
+                    <section>
+                        <h3>Your message is not uploaded</h3>
+                        <p>
+                            The checks run in this page. Its security policy blocks connections to any server, and your browser enforces that. Once loaded, the
+                            page also works offline.
+                        </p>
+                    </section>
+                    <section>
+                        <h3>What is checked</h3>
+                        <p>
+                            <span id="coverage"></span>: message format, dates, addresses, MIME structure, encodings, mailing list fields, DKIM and ARC
+                            signatures.
+                        </p>
+                    </section>
+                    <section>
+                        <h3>On the command line</h3>
+                        <p><code>npx @postalsys/eml-lint message.eml</code></p>
+                        <p>
+                            The same checks for scripts and tests, also as a
+                            <a href="https://github.com/postalsys/eml-lint#readme" rel="noreferrer">Node.js module</a>.
+                        </p>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <main class="work" id="work" data-tab="problems" hidden>
+            <section class="pane structure" aria-label="Structure">
+                <div class="ph"><h2>Structure</h2></div>
+                <div class="scroll tree" id="tree"></div>
+            </section>
+            <section class="pane source" aria-label="Message">
+                <div class="ph">
+                    <div class="crumb" id="crumb"></div>
+                    <button class="btn plain icon" id="find-open" type="button" aria-label="Find in message" title="Find in message">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                            <circle cx="7" cy="7" r="4.6" />
+                            <path d="m10.5 10.5 3.6 3.6" />
+                        </svg>
+                    </button>
+                    <div class="seg" id="seg" role="group" aria-label="View">
+                        <button type="button" data-view="source" aria-pressed="true">Source</button>
+                        <button type="button" data-view="decoded" aria-pressed="false">Decoded</button>
+                    </div>
+                </div>
+                <div class="find" id="find-bar" role="search" hidden>
+                    <input id="find" type="text" aria-label="Find in message" placeholder="Find in message" autocomplete="off" spellcheck="false" />
+                    <span id="find-status" role="status"></span>
+                    <button class="btn plain icon" id="find-previous" type="button" aria-label="Previous match" title="Previous match (Shift+Enter)">↑</button>
+                    <button class="btn plain icon" id="find-next" type="button" aria-label="Next match" title="Next match (Enter)">↓</button>
+                    <button class="btn plain icon" id="find-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+                </div>
+                <div class="srcwrap">
+                    <div class="scroll" id="center" tabindex="0" role="region" aria-label="Content of the message"></div>
+                    <canvas class="map" id="map" aria-hidden="true"></canvas>
+                </div>
+            </section>
+            <section class="pane problems" aria-label="Problems">
+                <div class="ph">
+                    <h2>Problems</h2>
+                    <span class="nav" id="nav">
+                        <button type="button" id="previous" aria-label="Previous problem" title="Previous problem (Shift+F8 or K)">↑</button>
+                        <button type="button" id="next" aria-label="Next problem" title="Next problem (F8 or J)">↓</button>
+                        <span id="pos"></span>
+                    </span>
+                    <span class="sp"></span>
+                    <div class="filters" id="filters" role="group" aria-label="Filter"></div>
+                </div>
+                <div class="scroll" id="list"></div>
+            </section>
+        </main>
+        <nav class="tabs with-message" id="tabs" aria-label="Panes">
+            <button type="button" data-tab="problems" aria-pressed="true">Problems</button>
+            <button type="button" data-tab="source" aria-pressed="false">Message</button>
+            <button type="button" data-tab="structure" aria-pressed="false">Structure</button>
+        </nav>
+        <p class="sr" id="status" role="status"></p>
+        <noscript><p class="noscript">The checks run in this page, so it needs JavaScript.</p></noscript>
+    </body>
+</html>

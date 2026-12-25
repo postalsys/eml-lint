@@ -1,0 +1,195 @@
+# Rule catalog, the source of src/rfc/catalog.ts (npm run citations).
+#
+# @ group | title
+# id | level | what it reports | RFC | verbatim quote
+#   + variant | RFC | verbatim quote        another citation the same rule can use
+#
+# Levels: E error (MUST, or the grammar), W warning (SHOULD), I note. RFCs that predate RFC 2119 use
+# lowercase words, so the level of their rules was set by reading the text around the quote.
+# A quote that is not in the RFC, or is no longer found in the same place, fails the build.
+
+@ format | Bytes and lines
+format/line-length-max | E | Line is longer than 998 octets | 5322 | Each line of characters MUST be no more than 998 characters
+format/line-length-recommended | W | Line is longer than 78 characters | 5322 | and SHOULD be no more than 78 characters, excluding the CRLF
+format/bare-cr-lf | E | CR or LF appears on its own, not as CRLF | 5322 | CR and LF MUST only occur together as CRLF
+  + header | 5322 | A field body MUST NOT include CR and LF except when used in "folding" and "unfolding"
+format/control-chars | W | Control character in a text body | 5322 | is discouraged since their interpretation by receivers for display is not guaranteed
+format/header-body-separator | E | Header section does not end with an empty line | 5322 | separated from the header section by an empty line
+  + part | 2046 | A body part that starts with a blank line, therefore, is allowed
+@ header | Header section
+header/name-chars | E | Field name has a character outside printable ASCII | 5322 | A field name MUST be composed of printable US-ASCII characters
+header/space-before-colon | E | White space between field name and colon | 5322 | made up of the printable US-ASCII characters except SP and colon
+header/whitespace-only-fold | E | Folded line is made up of white space only | 5322 | it MUST NOT be inserted in such a way that any line of a folded header field is made up entirely of WSP
+header/raw-8bit | E | Non-ASCII octets in a header that is not valid UTF-8 | 5322 | A field body may be composed of printable US-ASCII characters
+header/required-fields | E | Date or From is missing | 5322 | The only required header fields are the origination date field and the originator address field(s)
+header/max-occurrences | E | Field appears more often than allowed | 5322 | indicates limits on the number of times each field may occur
+header/unparsable-line | E | Line in the header section is not a field | 5322 | Header fields are lines beginning with a field name, followed by a colon
+header/trace-order | W | Trace or Resent fields are not in a block at the top | 5322 | SHOULD be kept in blocks prepended to the message
+header/utf8-needs-smtputf8 | W | Header has UTF-8 text, which not every mail server accepts | 6532 | messages in this format require the use of the SMTPUTF8 extension
+header/utf8-with-encoded-word | W | Encoded-words mixed into a UTF-8 header section | 6532 | encoded-words SHOULD NOT be used when generating header fields
+header/utf8-nfc | W | UTF-8 header value is not in NFC form | 6532 | normalization form NFC [UNF] SHOULD be used
+header/obsolete-syntax | E | Value is only valid under the obsolete grammar | 5322 | these syntactic forms MUST NOT be generated according to the grammar in section 3
+@ date | Dates
+date/syntax | E | Date does not match date-time | 5322 | date-time = [ day-of-week "," ] date time [CFWS]
+date/semantics | E | Weekday, day, time or zone is impossible | 5322 | A date-time specification MUST be semantically valid
+  + weekday | 5322 | the day-of-week (if included) MUST be the day implied by the date
+  + day | 5322 | the numeric day-of-month MUST be between 1 and the number of days allowed for the specified month
+  + time | 5322 | the time-of-day MUST be in the range 00:00:00 through 23:59:60
+  + zone | 5322 | the last two digits of the zone MUST be within the range 00 through 59
+date/two-digit-year | E | Year has fewer than four digits | 5322 | year = (FWS 4*DIGIT FWS) / obs-year
+date/obsolete-zone | E | Alphabetic time zone such as GMT or EST | 5322 | obs-zone = "UT" / "GMT"
+@ address | Addresses
+address/syntax | E | Value does not parse as an address list | 5322 | address = mailbox / group
+  + sender | 6854 | sender = "Sender:" (mailbox / address) CRLF
+  + addr-spec | 5322 | addr-spec = local-part "@" domain
+address/unquoted-specials | E | Display name has special characters outside quotes | 5322 | Strings of characters that include characters other than those allowed in atoms can be represented in a quoted string format
+address/multiple-from-sender | E | Several From mailboxes but no Sender | 6854 | If the from field contains more than one mailbox specification
+address/sender-redundant | W | Sender repeats the only From mailbox | 5322 | the "Sender:" field SHOULD NOT be used
+address/local-part-length | E | Local part is longer than 64 octets | 5321 | The maximum total length of a user name or other local-part is 64 octets.
+address/domain-length | E | Domain is longer than 255 octets | 5321 | The maximum total length of a domain name or number is 255 octets.
+address/needless-quotes | W | Local part is quoted without need | 5322 | the dot-atom form SHOULD be used and the
+address/comment-as-name | W | Name is given as a comment after the address | 5322 | implementations SHOULD use the full name-addr form of the mailbox
+address/from-group | W | Group syntax used in From | 6854 | Consequently, while this specification legitimizes the use of groups
+@ ident | Message identifiers
+ident/message-id-missing | W | Message-ID is missing | 5322 | every message SHOULD have a "Message-ID:" field
+ident/message-id-syntax | E | Message-ID does not match msg-id | 5322 | msg-id = [CFWS] "<" id-left "@" id-right ">" [CFWS]
+ident/references-syntax | E | References or In-Reply-To has something other than msg-ids | 5322 | references = "References:" 1*msg-id CRLF
+ident/reply-headers | W | In-Reply-To without References, or the reverse | 5322 | reply messages SHOULD have "In-Reply-To:" and "References:" fields
+ident/content-id-syntax | E | Content-ID does not match msg-id | 2045 | id := "Content-ID" ":" msg-id
+ident/content-id-duplicate | E | Two parts share a Content-ID | 2045 | Content-ID values must be generated to be world-unique
+@ trace | Trace and resent blocks
+trace/received-syntax | E | Received does not match its grammar | 5322 | received = "Received:" *received-token ";" date-time CRLF
+trace/received-obsolete-date | E | Received uses an obsolete date form | 5321 | are prohibited in SMTP and MUST NOT be used
+trace/return-path-syntax | E | Return-Path is not a path | 5322 | return = "Return-Path:" path CRLF
+trace/resent-required | E | Resent block lacks Resent-From or Resent-Date | 5322 | the "Resent-From:" and "Resent-Date:" fields MUST be sent
+@ encword | Encoded-words
+encword/length | E | Encoded-word is longer than 75 characters | 2047 | may not be more than 75 characters long
+encword/line-length | E | Line with an encoded-word is longer than 76 characters | 2047 | each line of a header field that contains one or more 'encoded-word's is limited to 76 characters
+encword/whitespace | E | Raw space or tab inside an encoded-word | 2047 | white space characters MUST NOT appear between components
+encword/not-separated | E | Encoded-word touches the text next to it | 2047 | MUST be separated from any adjacent 'encoded-word' or 'text' by 'linear-white-space'
+  + phrase | 2047 | MUST be separated from any adjacent 'word', 'text' or 'special' by 'linear-white-space'
+encword/phrase-chars | E | Encoded-word in a display name has a character that must be encoded | 2047 | In this case the set of characters that may be used in a "Q"-encoded 'encoded-word' is restricted to
+encword/in-addr-spec | E | Encoded-word inside an address | 2047 | An 'encoded-word' MUST NOT appear in any portion of an 'addr-spec'
+encword/in-quoted-string | E | Encoded-word inside a quoted string | 2047 | An 'encoded-word' MUST NOT appear within a 'quoted-string'
+encword/in-received | E | Encoded-word in Received | 2047 | An 'encoded-word' MUST NOT be used in a Received header field
+encword/in-parameter | E | Encoded-word in a MIME parameter, usually a filename | 2047 | MUST NOT be used in parameter of a MIME Content-Type or Content-Disposition field
+encword/split-char | E | Character is split across two encoded-words | 2047 | Each 'encoded-word' MUST represent an integral number of characters
+encword/malformed | E | Looks like an encoded-word but is not valid | 2047 | MUST ensure that any string of non-white-space printable ASCII characters
+@ mime | MIME fields
+mime/version-missing | E | MIME fields present but no MIME-Version | 2045 | Messages composed in accordance with this document MUST include such a header field
+mime/version-value | E | MIME-Version is not 1.0 | 2045 | with a MIME-version value other than "1.0"
+mime/content-type-syntax | E | Content-Type does not match its grammar | 2045 | content := "Content-Type" ":" type "/" subtype
+  + parameter | 2045 | parameter := attribute "=" value
+mime/param-quoting | E | Parameter value needs quotes | 2045 | Must be in quoted-string
+mime/param-continuation | E | RFC 2231 sections have a gap or leading zero | 2231 | neither leading zeroes nor gaps in the sequence are allowed
+mime/param-charset-delimiters | E | Extended parameter lacks its quote delimiters | 2231 | the single quote delimiters MUST be present even when one of the field values is omitted
+mime/type-unregistered-prefix | W | Unknown top-level type without an X- prefix | 2045 | it must be given a name starting with "X-"
+mime/disposition-syntax | E | Content-Disposition does not match its grammar | 2183 | disposition := "Content-Disposition" ":"
+  + parameter | 2183 | disposition-parm := filename-parm
+mime/disposition-date | E | Date parameter is not a quoted date-time | 2183 | contents MUST be an RFC 822 `date-time'
+mime/external-body-id | E | message/external-body without Content-ID | 2045 | each message/external-body entity must have a Content-ID field
+mime/partial-params | E | message/partial lacks its id or number | 2046 | Three parameters must be specified in the Content-Type field of type "message/partial"
+@ multipart | Multipart structure
+multipart/boundary-missing | E | No boundary parameter | 2046 | The only mandatory global parameter for the "multipart" media type is the boundary parameter
+multipart/boundary-length | E | Boundary is longer than 70 characters | 2046 | must be no longer than 70 characters, not counting the two leading hyphens
+multipart/boundary-chars | E | Boundary has a character outside bchars | 2046 | bcharsnospace := DIGIT / ALPHA
+multipart/no-parts | E | No boundary delimiter found in the body | 2046 | The body must then contain one or more body parts
+multipart/close-delimiter | E | Closing boundary delimiter is missing | 2046 | and the last one followed by a closing boundary delimiter line
+multipart/boundary-collision | E | Nested parts use the same or a prefix boundary | 2046 | each nested "multipart" entity uses a different boundary delimiter
+multipart/preamble-epilogue | I | Text before the first or after the last delimiter | 2046 | These areas should generally be left blank
+multipart/alternative-order | W | Rich format comes before the plain one | 2046 | must place the body parts in increasing order of preference
+multipart/related-type | E | multipart/related without a type parameter | 2387 | The type parameter must be specified and its value is the MIME media type of the "root" body part
+multipart/related-duplicate-id | E | Related parts share Content-ID or Content-Location | 2557 | each body part MUST have, if assigned, a different Content-ID header value
+multipart/rfc822-headers | E | Embedded message has no From, Subject or Date | 2046 | at least one of "From", "Subject", or "Date" must be present
+@ encoding | Transfer encodings
+encoding/unknown | E | Unknown Content-Transfer-Encoding without X- | 2045 | define private Content-Transfer- Encoding values, but must use an x-token
+encoding/on-composite | E | multipart or message part is base64 or quoted-printable | 2045 | it is EXPRESSLY FORBIDDEN to use any encodings other than "7bit", "8bit", or "binary" with any composite
+encoding/8bit-as-7bit | E | 8-bit data in a part labelled 7bit | 2045 | Labelling unencoded data containing 8bit characters as "7bit" is not allowed
+encoding/qp-lowercase-hex | E | Quoted-printable escape uses lowercase hex | 2045 | Uppercase letters must be used; lowercase letters are not allowed
+encoding/qp-invalid-escape | E | "=" not followed by two hex digits or a line break | 2045 | is neither a hexadecimal digit (including "abcdef") nor the CR character of a CRLF pair is illegal
+encoding/qp-line-length | E | Quoted-printable line is longer than 76 characters | 2045 | Encoded lines must not be longer than 76 characters
+encoding/qp-trailing-space | E | Quoted-printable line ends in a raw space or tab | 2045 | but MUST NOT be so represented at the end of an encoded line
+encoding/qp-raw-octets | E | Control or 8-bit octet in quoted-printable data | 2045 | Control characters other than TAB, or CR and LF as parts of CRLF pairs, must not appear
+encoding/base64-line-length | E | Base64 line is longer than 76 characters | 2045 | must be represented in lines of no more than 76 characters each
+encoding/base64-chars | E | Base64 data is damaged | 2045 | characters other than those in Table 1, line breaks, and other white space probably indicate a transmission error
+  + quantum | 2045 | A full encoding quantum is always completed at the end of a body
+@ charset | Text and character sets
+charset/undeclared | E | Non-ASCII text without a charset | 2046 | must always be explicitly specified in the Content-Type field
+charset/unregistered | W | Charset name is not registered with IANA | 2046 | No character set name other than those defined above may be used in Internet mail
+charset/invalid-bytes | E | Text does not decode in its declared charset | 2046 | the body consists entirely of characters in the given charset
+charset/overlabelled | I | Pure ASCII text declared as a larger charset | 2046 | it SHOULD be marked as being in the US- ASCII character set
+charset/text-line-breaks | E | Encoded text uses line breaks other than CRLF | 2046 | MUST always represent a line break as a CRLF sequence
+flowed/space-stuffing | W | format=flowed line needs space-stuffing | 3676 | "From " MUST be space-stuffed
+flowed/quote-depth | W | Flowed line runs into another quote depth | 3676 | senders MUST ensure that the earlier line is not flowed
+flowed/delsp-context | W | DelSp used without format=flowed | 3676 | DelSp SHOULD NOT be specified in Text content types other than
+@ list | Mailing list fields
+list/url-syntax | E | List field value is not an angle-bracketed URL | 2369 | mostly consist of angle- bracket ('<', '>') enclosed URLs
+list/whitespace-in-url | E | White space inside the angle brackets | 2369 | MTAs MUST NOT insert whitespace within the brackets
+list/id-length | E | List-Id is longer than 255 octets | 2919 | MUST NOT be longer than 255 octets in length
+list/id-duplicate | E | More than one List-Id | 2919 | There MUST be no more than one of each
+list/one-click-https | E | One-click unsubscribe without an HTTPS address | 8058 | The List-Unsubscribe header field MUST contain one HTTPS URI
+list/one-click-value | E | List-Unsubscribe-Post has the wrong value | 8058 | MUST contain the single key/value pair "List-Unsubscribe=One-Click"
+list/one-click-signed | E | DKIM h= does not cover the one-click fields | 8058 | MUST be covered by the signature and included in the "h=" tag
+  + missing | 8058 | senders MUST apply at least one valid DKIM signature to the message
+@ auth | Signatures and authentication fields
+dkim/tag-syntax | E | DKIM tag list has a duplicate or malformed tag | 6376 | Tags with duplicate names MUST NOT occur within a single tag-list
+  + syntax | 6376 | tag-spec = [FWS] tag-name [FWS] "=" [FWS] tag-value [FWS]
+  + domain | 6376 | sig-d-tag = %x64 [FWS] "=" [FWS] domain-name
+  + selector | 6376 | sig-s-tag = %x73 [FWS] "=" [FWS] selector
+dkim/version | E | DKIM v= is not 1 | 6376 | It MUST have the value "1" for implementations compliant
+dkim/required-tags | E | Required DKIM tag is missing | 6376 | Tags on the DKIM-Signature header field along with their type and requirement status are shown below
+  + v | 6376 | v= Version (plain-text; REQUIRED)
+  + a | 6376 | a= The algorithm used to generate the signature (plain-text; REQUIRED)
+  + b | 6376 | b= The signature data (base64; REQUIRED)
+  + bh | 6376 | bh= The hash of the canonicalized body part of the message as limited by the "l=" tag (base64; REQUIRED)
+  + d | 6376 | d= The SDID claiming responsibility for an introduction of a message into the mail stream (plain-text; REQUIRED)
+  + h | 6376 | h= Signed header fields (plain-text, but see description; REQUIRED)
+  + s | 6376 | s= The selector subdividing the namespace for the "d=" (domain) tag (plain-text; REQUIRED)
+dkim/from-not-signed | E | From is not in h= | 6376 | The From header field MUST be signed
+dkim/sha1 | E | Signature uses rsa-sha1 | 8301 | rsa-sha1 MUST NOT be used for signing or verifying
+dkim/identity-domain | E | i= is outside the d= domain | 6376 | MUST be the same as, or a subdomain of, the value of the "d=" tag
+  + strict | 6376 | the "i=" domain MUST NOT be a subdomain of "d="
+dkim/expiration | E | x= is not later than t= | 6376 | The value of the "x=" tag MUST be greater than the value of the "t=" tag
+dkim/body-length | E | l= is larger than the body | 6376 | This value MUST NOT be larger than the actual number of octets in the canonicalized message body
+dkim/body-hash | E | Body does not match the signed hash | 6376 | If the hash does not match, the Verifier SHOULD ignore the signature and return PERMFAIL
+dkim/signature | E | Signature does not verify | 6376 | If the signature does not validate, the Verifier SHOULD ignore the signature and return PERMFAIL
+dkim/expired | W | Signature has expired at the time of checking | 6376 | Signatures MAY be considered invalid if the verification time at the Verifier is past the expiration date
+dkim/future | W | Signature is dated later than the time of checking | 6376 | Implementations MAY ignore signatures that have a timestamp in the future
+dkim/key-missing | E | No key record in DNS for the selector | 6376 | because the corresponding key record does not exist, the Verifier MUST immediately return PERMFAIL
+dkim/key-syntax | E | Key record is malformed or does not fit the signature | 6376 | does not adhere to the format defined in this specification, the Verifier MUST ignore the key record
+  + hash | 6376 | hash algorithm implied by the "a=" tag in the DKIM-Signature header field is not included in the contents of the "h=" tag
+  + type | 6376 | If the public-key data is not suitable for use with the algorithm and key types defined by the "a=" and "k=" tags
+dkim/key-revoked | E | Key has been revoked | 6376 | is empty, then this key has been revoked
+dkim/key-size | E | RSA key is shorter than 1024 bits | 8301 | Signers MUST use RSA keys of at least 1024 bits for all keys
+dkim/key-size-recommended | W | RSA key is shorter than 2048 bits | 8301 | Signers SHOULD use RSA keys of at least 2048 bits
+dkim/key-unavailable | I | DNS did not answer, so the signature was not checked | 6376 | If the query for the public key fails to respond
+arc/set-complete | E | ARC set lacks one of its three fields | 8617 | Each ARC Set MUST contain exactly one each of the three ARC header fields
+arc/seal-h-tag | E | ARC-Seal has an h= tag | 8617 | the DKIM "h" tag is NOT allowed
+arc/chain-value | E | cv= does not fit its position in the chain | 8617 | For the ARC Set with instance value = 1, the value MUST be "none"
+  + later | 8617 | For ARC Sets with instance values > 1, the values MUST be "pass"
+  + fail | 8617 | The "cv" value for all ARC-Seal header fields MUST NOT be "fail"
+arc/instance-gap | E | ARC instance numbers have a gap | 8617 | The instance values of the ARC Sets MUST form a continuous sequence
+arc/max-sets | E | More than 50 ARC sets | 8617 | The maximum number of ARC Sets that can be attached to a message is 50
+arc/message-signature | E | Newest ARC-Message-Signature does not verify | 8617 | Validate the AMS with the greatest instance value
+arc/seal | E | An ARC-Seal does not verify | 8617 | Validate each AS beginning with the greatest instance value
+auth/results-syntax | E | Authentication-Results does not match its grammar | 8601 | authres-payload = [CFWS] authserv-id
+@ secure | S/MIME and OpenPGP containers
+secure/signed-parts | E | multipart/signed does not have two parts | 1847 | The multipart/signed content type contains exactly two body parts
+secure/signed-params | E | protocol or micalg parameter is missing | 1847 | Required parameters: boundary, protocol, and micalg
+secure/pgp-signature-type | E | OpenPGP signature part has the wrong type | 3156 | It MUST be labeled with a content type of "application/pgp-signature"
+secure/pgp-micalg | E | micalg is not a pgp- hash name | 3156 | MUST contain exactly one hash-symbol of the format
+secure/pgp-encrypted-parts | E | OpenPGP container does not have its two parts | 3156 | The multipart/encrypted MIME body MUST consist of exactly two body parts
+secure/signed-7bit | W | Signed content is not 7-bit | 1847 | the use of material requiring either 8bit or binary content-transfer-encoding is NOT allowed
+  + smime | 8551 | it MUST have transfer encoding applied so that it is represented as 7-bit text
+@ report | Reports and automatic mail
+report/type-param | E | multipart/report without report-type | 6522 | Required parameters: boundary, report-type
+report/dsn-fields | E | Delivery status lacks a required field | 3464 | This field MUST be present in each set of per-recipient data
+  + action | 3464 | This field MUST be present for each recipient named in the DSN
+  + status | 3464 | This field MUST be present for each delivery attempt which is described by a DSN
+  + reporting-mta | 3464 | This field is required.
+report/dsn-status | E | Status code is malformed | 3464 | Each numeric sub-field within the status-code MUST be ; expressed without leading zero digits
+report/mdn-fields | E | Read receipt lacks Final-Recipient or Disposition | 8098 | The Final-Recipient field indicates the recipient for which the MDN is being issued. This field MUST be present
+  + disposition | 8098 | The Disposition field indicates the action performed by the Reporting MUA on behalf of the user. This field MUST be present
+report/mdn-requests-mdn | E | Read receipt asks for a read receipt | 8098 | A message disposition notification MUST NOT itself request an MDN
+report/arf-fields | E | Abuse report lacks a required field | 5965 | The following report header fields MUST appear exactly once
+report/auto-submitted | E | More than one Auto-Submitted field | 3834 | The maximum number of Auto-Submitted fields that may appear in a message header is 1

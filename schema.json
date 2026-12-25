@@ -1,0 +1,103 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://eml-lint.imapkit.com/schema.json",
+    "title": "Report of eml-lint --format json",
+    "type": "object",
+    "required": ["version", "files"],
+    "additionalProperties": false,
+    "properties": {
+        "version": { "const": 1, "description": "Version of this format" },
+        "files": { "type": "array", "items": { "$ref": "#/$defs/file" } }
+    },
+    "$defs": {
+        "count": { "type": "integer", "minimum": 0 },
+        "partNumber": { "type": ["string", "null"], "description": "MIME part number as IMAP counts them, null for the message itself" },
+        "file": {
+            "type": "object",
+            "required": ["path", "errors", "warnings", "notes", "findings", "totals", "structure", "signatures", "truncated"],
+            "additionalProperties": false,
+            "properties": {
+                "path": { "type": "string" },
+                "errors": { "$ref": "#/$defs/count" },
+                "warnings": { "$ref": "#/$defs/count" },
+                "notes": { "$ref": "#/$defs/count" },
+                "findings": { "type": "array", "description": "In the order of the file", "items": { "$ref": "#/$defs/finding" } },
+                "totals": {
+                    "type": "object",
+                    "description": "Findings per rule, with the ones that are not listed because there are too many",
+                    "additionalProperties": { "$ref": "#/$defs/count" }
+                },
+                "structure": { "$ref": "#/$defs/part" },
+                "signatures": { "type": "array", "items": { "$ref": "#/$defs/signature" } },
+                "truncated": { "type": "boolean", "description": "Parts of the message were not checked, because it has more of them than the limits allow" }
+            }
+        },
+        "finding": {
+            "type": "object",
+            "required": ["rule", "severity", "message", "line", "column", "offset", "length", "part", "rfc"],
+            "additionalProperties": false,
+            "properties": {
+                "rule": { "type": "string", "pattern": "^[a-z0-9]+/[a-z0-9-]+$" },
+                "severity": { "enum": ["error", "warning", "note"] },
+                "message": { "type": "string" },
+                "line": { "type": "integer", "minimum": 1 },
+                "column": { "type": "integer", "minimum": 1, "description": "In bytes" },
+                "offset": { "$ref": "#/$defs/count", "description": "Byte offset in the file" },
+                "length": { "$ref": "#/$defs/count", "description": "Number of bytes" },
+                "part": { "$ref": "#/$defs/partNumber" },
+                "found": { "type": "string" },
+                "expected": { "type": "string" },
+                "count": { "type": "integer", "minimum": 2, "description": "How many places the finding stands for, when it is more than one" },
+                "rfc": {
+                    "type": "object",
+                    "description": "The RFC paragraph the finding is based on",
+                    "required": ["number", "section", "sectionTitle", "paragraph", "quote", "url"],
+                    "additionalProperties": false,
+                    "properties": {
+                        "number": { "type": "integer" },
+                        "section": { "type": "string" },
+                        "sectionTitle": { "type": "string" },
+                        "paragraph": { "type": "integer", "minimum": 1, "description": "Counted from the section heading" },
+                        "quote": { "type": "string" },
+                        "url": { "type": "string" }
+                    }
+                }
+            }
+        },
+        "part": {
+            "type": "object",
+            "required": ["number", "isMessage", "type", "encoding", "offset", "bodyOffset", "end", "children"],
+            "additionalProperties": false,
+            "properties": {
+                "number": { "$ref": "#/$defs/partNumber" },
+                "isMessage": { "type": "boolean", "description": "The entity is a whole message, not a part of one" },
+                "type": { "type": "string" },
+                "charset": { "type": "string" },
+                "encoding": { "type": "string" },
+                "filename": { "type": "string" },
+                "subject": { "type": "string", "description": "Decoded Subject of a message" },
+                "offset": { "$ref": "#/$defs/count" },
+                "bodyOffset": { "$ref": "#/$defs/count" },
+                "end": { "$ref": "#/$defs/count" },
+                "children": { "type": "array", "items": { "$ref": "#/$defs/part" } }
+            }
+        },
+        "signature": {
+            "type": "object",
+            "required": ["kind", "domain", "selector", "algorithm", "keyName", "status", "offset"],
+            "additionalProperties": false,
+            "properties": {
+                "kind": { "enum": ["dkim", "arc-message-signature", "arc-seal"] },
+                "instance": { "type": "integer", "minimum": 1, "description": "Instance of an ARC set" },
+                "domain": { "type": "string" },
+                "selector": { "type": "string" },
+                "algorithm": { "type": "string" },
+                "keyName": { "type": "string", "description": "DNS name of the key record" },
+                "status": { "enum": ["pass", "fail", "unchecked"] },
+                "bodyHash": { "enum": ["match", "mismatch"] },
+                "reason": { "type": "string" },
+                "offset": { "$ref": "#/$defs/count" }
+            }
+        }
+    }
+}

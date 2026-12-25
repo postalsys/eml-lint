@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+site/
+plan/
+PLAN.md
+.npm-placeholder/
+.rfc-cache/
+.corpus/
+CHANGELOG.md
+package-lock.json
+src/data/charsets.ts
+test-results/
+playwright-report/

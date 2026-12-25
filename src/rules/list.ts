@@ -1,0 +1,97 @@
+// Mailing list fields
+
+import { blankComments } from '../grammar/tokens.js';
+import { compactTag, parseTagList } from '../grammar/tag-list.js';
+import type { Field } from '../reader/header.js';
+import { findField, findFields, type Entity } from '../reader/message.js';
+import { excerpt, type Context } from './context.js';
+import { fieldKind } from './fields.js';
+
+export function checkLists(context: Context): void {
+    for (const message of context.messages) {
+        for (const field of message.header.fields) {
+            if (fieldKind(field.key) === 'list-urls') {
+                checkUrls(context, field);
+            }
+        }
+        checkListId(context, message);
+    }
+    checkOneClick(context, context.root);
+}
+
+function checkUrls(context: Context, field: Field): void {
+    const value = blankComments(context.text, field.valueStart, field.valueEnd);
+    if (field.key === 'list-post' && value.trim().toUpperCase() === 'NO') {
+        return;
+    }
+    for (const { 0: url, index } of value.matchAll(/<[^<>]*>/g)) {
+        if (/\s/.test(url.slice(1, -1).trim()) || /^<\s|\s>$/.test(url)) {
+            const start = field.valueStart + index;
+            context.report('list/whitespace-in-url', { start, end: start + url.length }, `${field.name} has white space inside the angle brackets`, {
+                found: excerpt(url)
+            });
+        }
+    }
+    const rest = value.replace(/<[^<>\s][^<>]*>/g, '<>');
+    if (!/^\s*<>(?:\s*,\s*<>)*\s*$/.test(rest)) {
+        const message = `${field.name} is not a list of addresses in angle brackets`;
+        context.report('list/url-syntax', context.valueSpan(field), message, { found: excerpt(value.trim()), expected: '<https://example.com/list>' });
+    }
+}
+
+function checkListId(context: Context, message: Entity): void {
+    const [field, second] = findFields(message, 'list-id');
+    if (second) {
+        context.report('list/id-duplicate', { start: second.start, end: second.valueEnd }, 'List-Id appears more than once');
+    }
+    const id = field && /<([^<>]*)>/.exec(context.value(field))?.[1];
+    if (field && id && id.length > 255) {
+        context.report('list/id-length', context.valueSpan(field), `The list identifier is ${id.length} octets long`, { expected: 'at most 255 octets' });
+    }
+}
+
+function checkOneClick(context: Context, message: Entity): void {
+    const post = findField(message, 'list-unsubscribe-post');
+    if (!post) {
+        return;
+    }
+    const value = blankComments(context.text, post.valueStart, post.valueEnd).replace(/\s+/g, '');
+    if (value !== 'List-Unsubscribe=One-Click') {
+        context.report('list/one-click-value', context.valueSpan(post), 'List-Unsubscribe-Post has the wrong value', {
+            found: excerpt(value),
+            expected: 'List-Unsubscribe=One-Click'
+        });
+    }
+    const unsubscribe = findField(message, 'list-unsubscribe');
+    if (!unsubscribe || !/<\s*https:/i.test(context.value(unsubscribe))) {
+        const span = unsubscribe ? context.valueSpan(unsubscribe) : context.nameSpan(post);
+        context.report(
+            'list/one-click-https',
+            span,
+            unsubscribe ? 'List-Unsubscribe has no HTTPS address for one-click unsubscribing' : 'The message has List-Unsubscribe-Post but no List-Unsubscribe',
+            {
+                expected: '<https://example.com/unsubscribe>'
+            }
+        );
+    }
+    checkSigned(context, message, post);
+}
+
+function checkSigned(context: Context, message: Entity, post: Field): void {
+    const signatures = findFields(message, 'dkim-signature');
+    const [first] = signatures;
+    if (!first) {
+        context.report('list/one-click-signed', context.nameSpan(post), 'The message offers one-click unsubscribing, but it has no DKIM signature', {
+            cite: 'missing'
+        });
+        return;
+    }
+    const isCovered = signatures.some(field => {
+        const signed = (compactTag(parseTagList(context.text, field.valueStart, field.valueEnd), 'h') ?? '').toLowerCase().split(':');
+        return signed.includes('list-unsubscribe') && signed.includes('list-unsubscribe-post');
+    });
+    if (!isCovered) {
+        const problem = 'No DKIM signature covers both List-Unsubscribe and List-Unsubscribe-Post';
+        context.report('list/one-click-signed', context.nameSpan(first), problem, { expected: 'h=...:List-Unsubscribe:List-Unsubscribe-Post' });
+    }
+}
