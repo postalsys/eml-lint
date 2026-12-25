@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/postalsys/eml-lint/compare/v0.3.0...v0.4.0) (2026-12-25)
+
+
+### Features
+
+* report mailing list fields that appear more than once ([ab6523a](https://github.com/postalsys/eml-lint/commit/ab6523ab765ac131c433cf36794b777a555e4ed4))
+
+
+### Bug Fixes
+
+* report an encoded group name next to the colon as not separated ([f24da9f](https://github.com/postalsys/eml-lint/commit/f24da9f2e08349dbb885665ebb420deb6b17d72c))
+
 ## [0.3.0](https://github.com/postalsys/eml-lint/compare/v0.2.0...v0.3.0) (2026-12-25)
 
 
