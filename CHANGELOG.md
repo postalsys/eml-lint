@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/postalsys/eml-lint/compare/v0.2.0...v0.3.0) (2026-12-25)
+
+
+### Features
+
+* build signed executables for macOS, Linux and Windows ([d34ed76](https://github.com/postalsys/eml-lint/commit/d34ed76055e9c8e75537c1c471b4d8571d8b2948))
+* make the check for IPv6 addresses in Received optional ([594a93f](https://github.com/postalsys/eml-lint/commit/594a93f0813f22a2b6e7513a5d07c892ee819b8d))
+
 ## [0.2.0](https://github.com/postalsys/eml-lint/compare/v0.1.0...v0.2.0) (2026-12-25)
 
 
