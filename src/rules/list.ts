@@ -10,11 +10,11 @@ import { trim } from '../reader/source.js';
 
 export function checkLists(context: Context): void {
     for (const message of context.messages) {
-        for (const field of message.header.fields) {
-            if (fieldKind(field.key) === 'list-urls') {
-                checkUrls(context, field);
-            }
+        const urlFields = message.header.fields.filter(field => fieldKind(field.key) === 'list-urls');
+        for (const field of urlFields) {
+            checkUrls(context, field);
         }
+        checkRepeated(context, urlFields);
         checkListId(context, message);
     }
     checkOneClick(context, context.root);
@@ -37,6 +37,17 @@ function checkUrls(context: Context, field: Field): void {
     if (!/^[ \t\r\n]*<>(?:[ \t\r\n]*,[ \t\r\n]*<>)*[ \t\r\n]*$/.test(rest)) {
         const message = `${field.name} is not a list of addresses in angle brackets`;
         context.report('list/url-syntax', context.valueSpan(field), message, { found: excerpt(trim(value)), expected: '<https://example.com/list>' });
+    }
+}
+
+function checkRepeated(context: Context, fields: Field[]): void {
+    for (const key of new Set(fields.map(field => field.key))) {
+        const [, ...repeated] = fields.filter(field => field.key === key);
+        const spans = repeated.map(field => ({ start: field.start, end: field.valueEnd }));
+        context.reportRepeated('list/field-duplicate', spans, () => ({
+            message: `${repeated[0]?.name} appears more than once{more}`,
+            expected: 'one field with the addresses separated by commas'
+        }));
     }
 }
 

@@ -15,7 +15,7 @@ newsletter.eml
   1 error, 0 warnings
 ```
 
-There are 139 rules from 27 RFCs. They cover the message format, dates, addresses, encoded-words, MIME structure, transfer encodings, character sets, mailing list fields, S/MIME and OpenPGP containers, delivery reports, and DKIM and ARC signatures. The module has no dependencies.
+There are 140 rules from 27 RFCs. They cover the message format, dates, addresses, encoded-words, MIME structure, transfer encodings, character sets, mailing list fields, S/MIME and OpenPGP containers, delivery reports, and DKIM and ARC signatures. The module has no dependencies.
 
 ## Severities
 

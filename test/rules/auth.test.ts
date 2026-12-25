@@ -78,6 +78,12 @@ testRules('list fields', [
     },
     { rule: 'list/whitespace-in-url', bad: mail(['List-Help: <https://a.example/ help>']), at: '<https://a.example/ help>' },
     {
+        rule: 'list/field-duplicate',
+        bad: mail(['List-Help: <https://a.example/>', 'List-Help: <mailto:a@a.example>']),
+        at: 'List-Help: <mailto:a@a.example>',
+        good: mail(['List-Help: <https://a.example/>, <mailto:a@a.example>', 'List-Post: <mailto:a@a.example>'])
+    },
+    {
         rule: 'list/id-length',
         bad: mail([`List-Id:\r\n <${`${'a'.repeat(50)}.\r\n `.repeat(5).replace(/\s/g, '')}example.com>`]),
         at: `<${`${'a'.repeat(50)}.`.repeat(5)}example.com>`,

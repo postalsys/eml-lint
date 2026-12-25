@@ -1646,6 +1646,22 @@ export const catalog = {
             }
         }
     },
+    'list/field-duplicate': {
+        group: 'list',
+        severity: 'error',
+        title: 'Mailing list field appears more than once',
+        optional: false,
+        citations: {
+            default: {
+                rfc: 2369,
+                section: '3',
+                sectionTitle: 'The List Header Fields',
+                paragraph: 1,
+                text: "This document presents header fields which will provide the\ncommand syntax description for the 'core' and key secondary\nfunctions of most email distribution lists. The fields implemented\non a given list SHOULD be included on all messages distributed by\nthe list (including command responses to individual users), and on\nother messages where the message clearly applies to one distinct\nlist. There MUST be no more than one of each field present in any\ngiven message.",
+                quote: 'There MUST be no more than one of each field present in any'
+            }
+        }
+    },
     'list/id-length': {
         group: 'list',
         severity: 'error',

@@ -94,6 +94,7 @@
         "ident/message-id-syntax": 12,
         "ident/references-syntax": 197,
         "ident/reply-headers": 554,
+        "list/field-duplicate": 11,
         "list/id-duplicate": 1,
         "list/one-click-https": 7,
         "list/one-click-signed": 598,

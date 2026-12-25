@@ -129,6 +129,7 @@ flowed/delsp-context | W | DelSp used without format=flowed | 3676 | DelSp SHOUL
 @ list | Mailing list fields
 list/url-syntax | E | List field value is not an angle-bracketed URL | 2369 | mostly consist of angle- bracket ('<', '>') enclosed URLs
 list/whitespace-in-url | E | White space inside the angle brackets | 2369 | MTAs MUST NOT insert whitespace within the brackets
+list/field-duplicate | E | Mailing list field appears more than once | 2369 | There MUST be no more than one of each field present in any
 list/id-length | E | List-Id is longer than 255 octets | 2919 | MUST NOT be longer than 255 octets in length
 list/id-duplicate | E | More than one List-Id | 2919 | There MUST be no more than one of each
 list/one-click-https | E | One-click unsubscribe without an HTTPS address | 8058 | The List-Unsubscribe header field MUST contain one HTTPS URI
