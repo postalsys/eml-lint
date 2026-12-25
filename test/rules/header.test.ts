@@ -401,6 +401,15 @@ testRules('encoded-words', [
         good: mail([`To: ${encoded('a')} <a@example.com>`])
     },
     {
+        rule: 'encword/not-separated',
+        about: 'in the name of a group',
+        bad: mail([`To: ${encoded('a')}:a@example.com;`]),
+        at: encoded('a'),
+        cites: '2047 5 10',
+        message: /after/,
+        good: mail([`To: ${encoded('a')} :a@example.com;`])
+    },
+    {
         rule: 'encword/phrase-chars',
         bad: mail([`To: ${encoded('Smith,_Mary')} <a@example.com>`]),
         at: encoded('Smith,_Mary'),

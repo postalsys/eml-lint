@@ -102,7 +102,8 @@ const MAX_ADDRESS = 500;
 function touchesAt(text: string, from: number, step: 1 | -1, limit: number): boolean {
     for (let i = from; i !== limit && Math.abs(i - from) < MAX_ADDRESS; i += step) {
         const char = text[i] as string;
-        if (char === '@' || /[ \t\r\n,;<>"]/.test(char)) {
+        // the colon is the one after the name of a group
+        if (char === '@' || /[ \t\r\n,:;<>"]/.test(char)) {
             return char === '@';
         }
     }
