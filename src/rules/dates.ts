@@ -4,7 +4,7 @@ import { daysInMonth, isObsoleteZone, parseDate, weekdayName, type DatePart, typ
 import { parseAddresses } from '../grammar/address.js';
 import { isFiller, tokenize, type Token } from '../grammar/tokens.js';
 import type { Field } from '../reader/header.js';
-import { trimSpan } from '../reader/source.js';
+import { trimSpan, trim } from '../reader/source.js';
 import { excerpt, type Context, type Span } from './context.js';
 import { fieldKind } from './fields.js';
 
@@ -36,8 +36,8 @@ function checkDateField(context: Context, field: Field): void {
     const span = context.valueSpan(field);
     const date = parseDate(context.text, field.valueStart, field.valueEnd);
     if (!date) {
-        context.report('date/syntax', span, context.value(field).trim() ? `${field.name} is not a valid date` : `${field.name} is empty`, {
-            found: excerpt(context.value(field).trim()),
+        context.report('date/syntax', span, trim(context.value(field)) ? `${field.name} is not a valid date` : `${field.name} is empty`, {
+            found: excerpt(trim(context.value(field))),
             expected: EXAMPLE
         });
         return;
@@ -161,7 +161,7 @@ function checkReturnPath(context: Context, field: Field): void {
     const isPath =
         tokens[0]?.text === '<' && mailboxes.length === 1 && mailboxes[0]?.valid && !groups.length && !issues.some(({ problem }) => problem === 'syntax');
     if (!isPath) {
-        const found = excerpt(context.value(field).trim());
+        const found = excerpt(trim(context.value(field)));
         context.report('trace/return-path-syntax', context.valueSpan(field), 'Return-Path is not one address in angle brackets', {
             found,
             expected: '<user@example.com> or <>'

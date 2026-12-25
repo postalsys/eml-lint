@@ -5,6 +5,7 @@ import type { Field } from '../reader/header.js';
 import { findField, findFields } from '../reader/message.js';
 import { excerpt, type Context, type Span } from './context.js';
 import { fieldKind } from './fields.js';
+import { trim } from '../reader/source.js';
 
 export function checkIdentifiers(context: Context): void {
     const { root } = context;
@@ -40,7 +41,7 @@ function checkSingle(context: Context, field: Field): void {
     const [id] = ids;
     const span = context.valueSpan(field);
     const rule = field.key === 'content-id' ? 'ident/content-id-syntax' : 'ident/message-id-syntax';
-    const found = excerpt(context.value(field).trim());
+    const found = excerpt(trim(context.value(field)));
     if (id?.form === 'obsolete' && ids.length === 1 && !extra.length) {
         context.report('header/obsolete-syntax', id, `${field.name} has quotes, spaces or comments inside the angle brackets`, { found });
     } else if (!id || ids.length > 1 || extra.length || id.form === 'invalid') {
@@ -86,7 +87,7 @@ function checkDuplicates(context: Context): void {
     const seen = new Map<string, unknown>();
     for (const entity of context.entities) {
         for (const field of findFields(entity, 'content-id')) {
-            const id = context.value(field).trim();
+            const id = trim(context.value(field));
             const isRelated = entity.parent?.type === 'multipart/related' && seen.get(id) === entity.parent;
             if (id && seen.has(id) && !isRelated) {
                 context.report('ident/content-id-duplicate', context.valueSpan(field), 'Another part has the same Content-ID', { found: excerpt(id) });

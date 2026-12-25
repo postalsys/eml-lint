@@ -5,7 +5,7 @@ import { blankComments } from './tokens.js';
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const DATE =
-    /^\s*(?:(?<weekday>[A-Za-z]+)\s*(?<comma>,)\s*)?(?<day>\d{1,2})\s+(?<month>[A-Za-z]{3})\s+(?<year>\d{2,})\s+(?<hour>\d{2})\s*:\s*(?<minute>\d{2})(?:\s*:\s*(?<second>\d{2}))?(?:\s*(?<zone>[+-]\d{4}|[A-Za-z]+))?\s*$/d;
+    /^[ \t\r\n]*(?:(?<weekday>[A-Za-z]+)[ \t\r\n]*(?<comma>,)[ \t\r\n]*)?(?<day>\d{1,2})[ \t\r\n]+(?<month>[A-Za-z]{3})[ \t\r\n]+(?<year>\d{2,})[ \t\r\n]+(?<hour>\d{2})[ \t\r\n]*:[ \t\r\n]*(?<minute>\d{2})(?:[ \t\r\n]*:[ \t\r\n]*(?<second>\d{2}))?(?:[ \t\r\n]*(?<zone>[+-]\d{4}|[A-Za-z]+))?[ \t\r\n]*$/d;
 
 export interface DatePart {
     start: number;
@@ -58,7 +58,8 @@ export function parseDate(text: string, start: number, end: number): ParsedDate 
         hour: Number((hour as DatePart).text),
         minute: Number((minute as DatePart).text),
         second: Number(second?.text ?? 0),
-        obsoleteSpacing: raw.includes('(') || /\s/.test(time) || beforeComma !== ',' || (!!parts.zone && !/\s/.test(text[parts.zone.start - 1] as string))
+        obsoleteSpacing:
+            raw.includes('(') || /[ \t\r\n]/.test(time) || beforeComma !== ',' || (!!parts.zone && !/[ \t\r\n]/.test(text[parts.zone.start - 1] as string))
     };
 }
 

@@ -1,7 +1,7 @@
 // Values with parameters: Content-Type (RFC 2045 section 5.1), Content-Disposition (RFC 2183) and the
 // parameter extensions of RFC 2231
 
-import { binaryToBytes, displayText } from '../reader/source.js';
+import { binaryToBytes, displayText, trim, trimEnd, trimStart } from '../reader/source.js';
 import { decoderFor } from '../data/decoder.js';
 import { displayValue } from './encoded-word.js';
 import { blankComments, unquote } from './tokens.js';
@@ -67,13 +67,13 @@ function readParameter(value: string, start: number, end: number, base: number):
         return null;
     }
     const equals = start + index;
-    const name = value.slice(start, equals).trim();
+    const name = trim(value.slice(start, equals));
     if (!TOKEN.test(name)) {
         return null;
     }
     const written = value.slice(equals + 1, end);
-    const raw = written.trim();
-    const valueStart = base + equals + 1 + (written.length - written.trimStart().length);
+    const raw = trim(written);
+    const valueStart = base + equals + 1 + (written.length - trimStart(written).length);
     const quoted = raw.startsWith('"') && quoteEnd(raw, 0) === raw.length;
     return {
         name: name.toLowerCase(),
@@ -90,31 +90,31 @@ export function parseParameterized(text: string, start: number, end: number): Pa
     const value = blankComments(text, start, end);
     const [{ end: first }, ...segments] = splitSegments(value) as [{ start: number; end: number }, ...{ start: number; end: number }[]];
     const lead = value.slice(0, first);
-    const valueStart = start + (lead.length - lead.trimStart().length);
+    const valueStart = start + (lead.length - trimStart(lead).length);
     const result: ParameterizedValue = {
-        value: lead.replace(/\s+/g, '').toLowerCase(),
+        value: lead.replace(/[ \t\r\n]+/g, '').toLowerCase(),
         valueStart,
-        valueEnd: Math.max(valueStart, start + lead.trimEnd().length),
+        valueEnd: Math.max(valueStart, start + trimEnd(lead).length),
         parameters: [],
         errors: []
     };
     // "text/plain charset=utf-8", the parameter is still read
-    const joined = /^(\s*[^\s=]+)(\s+)[^\s=/]+=/.exec(lead);
+    const joined = /^([ \t\r\n]*[^ \t\r\n=]+)([ \t\r\n]+)[^ \t\r\n=/]+=/.exec(lead);
     if (joined) {
         const [, type, space] = joined as unknown as [string, string, string];
         const from = type.length + space.length;
         const parameter = readParameter(value, from, first, start);
-        result.value = type.trim().toLowerCase();
+        result.value = trim(type).toLowerCase();
         result.valueEnd = start + type.length;
-        result.errors.push({ start: start + from, end: start + lead.trimEnd().length, reason: 'There is no semicolon before this parameter' });
+        result.errors.push({ start: start + from, end: start + trimEnd(lead).length, reason: 'There is no semicolon before this parameter' });
         if (parameter) {
             result.parameters.push(parameter);
         }
     }
     for (const { start: from, end: to } of segments) {
         const segment = value.slice(from, to);
-        const indent = segment.length - segment.trimStart().length;
-        if (!segment.trim()) {
+        const indent = segment.length - trimStart(segment).length;
+        if (!trim(segment)) {
             result.errors.push({ start: start + from - 1, end: start + from, reason: 'There is no parameter after this semicolon' });
         } else {
             const parameter = readParameter(value, from + indent, to, start);
@@ -123,7 +123,7 @@ export function parseParameterized(text: string, start: number, end: number): Pa
             } else {
                 result.errors.push({
                     start: start + from + indent,
-                    end: start + from + segment.trimEnd().length,
+                    end: start + from + trimEnd(segment).length,
                     reason: 'This is not a parameter of the form name=value'
                 });
             }

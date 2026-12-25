@@ -2,6 +2,7 @@
 
 import { plainParameter } from '../grammar/parameters.js';
 import type { Entity } from '../reader/message.js';
+import { trimEnd } from '../reader/source.js';
 
 /** The declared charset in lowercase */
 export const charsetOf = (entity: Entity): string | undefined => plainParameter(entity.contentType, 'charset')?.value.toLowerCase();
@@ -21,7 +22,7 @@ const isHex = (value: string): boolean => /^[0-9A-Fa-f]{2}$/.test(value);
 export function decodeQuotedPrintable(data: string): string {
     return data
         .split('\n')
-        .map(line => (line.endsWith('\r') ? `${line.slice(0, -1).trimEnd()}\r` : line.trimEnd()))
+        .map(line => (line.endsWith('\r') ? `${trimEnd(line.slice(0, -1))}\r` : trimEnd(line)))
         .join('\n')
         .replace(/=\r?\n/g, '')
         .replace(/=([0-9A-Fa-f]{2})/g, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)));

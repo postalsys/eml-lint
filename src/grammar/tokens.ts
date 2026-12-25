@@ -17,7 +17,7 @@ export const isFiller = ({ type }: Token): boolean => type === 'space' || type =
 // atext plus every byte above 127, which RFC 6532 allows
 const ATOM = /[A-Za-z0-9!#$%&'*+\-/=?^_`{|}~\x80-\xff]+/y;
 // Read as one atom also with characters in it that are not allowed there, which has a rule of its own
-const ENCODED_WORD = /=\?[^?\s]+\?[bq]\?[^?\s]*\?=/iy;
+const ENCODED_WORD = /=\?[^? \t\r\n]+\?[bq]\?[^? \t\r\n]*\?=/iy;
 const SPACE = /[ \t\r\n]+/y;
 const CLOSERS: Record<string, string> = { '"': '"', '(': ')', '[': ']' };
 const TYPES: Record<string, TokenType> = { '"': 'quoted', '(': 'comment', '[': 'literal' };

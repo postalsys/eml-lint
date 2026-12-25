@@ -21,7 +21,8 @@ export type KeyResult = { key: KeyRecord } | { problem: KeyProblem; reason: stri
 
 const fail = (problem: KeyProblem, reason: string): KeyResult => ({ problem, reason });
 
-export async function fetchKey(resolver: Resolver, name: string, algorithm: string): Promise<KeyResult> {
+/** Returns null when the resolver does not know whether there is a key */
+export async function fetchKey(resolver: Resolver, name: string, algorithm: string): Promise<KeyResult | null> {
     let answer: unknown;
     try {
         answer = await resolver(name, 'TXT');
@@ -30,6 +31,9 @@ export async function fetchKey(resolver: Resolver, name: string, algorithm: stri
         return code === 'ENOTFOUND' || code === 'ENODATA'
             ? fail('missing', 'There is no key record')
             : fail('unavailable', `The DNS query failed${code ? ` with ${code}` : ''}`);
+    }
+    if (answer === undefined) {
+        return null;
     }
     // like dns.resolveTxt: records, each of them a list of strings to join
     const records = (Array.isArray(answer) ? answer : []).map(record => (Array.isArray(record) ? record.join('') : String(record)));

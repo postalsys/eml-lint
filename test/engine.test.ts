@@ -190,6 +190,14 @@ describe('repairs of earlier mistakes', () => {
         assert.equal(await subject('J\xc3\xb6rg =?utf-8?Q?M=C3=BCller?='), 'J\u00f6rg M\u00fcller');
     });
 
+    it('keeps characters whose last byte is 0xa0', async () => {
+        const fields = ['Subject: voil\xc3\xa0', 'MIME-Version: 1.0', 'Content-Type: text/plain; name=citt\xc3\xa0'];
+        const { structure, findings } = await run(mail(fields));
+        assert.equal(structure.subject, 'voil\u00e0');
+        assert.equal(structure.filename, 'citt\u00e0');
+        assert.equal(findings[0]?.found, 'voil\u00e0');
+    });
+
     it('still reports a line that is too long when the rule for encoded-words is off', async () => {
         const message = mail([`X-Test: =?utf-8?Q?a?= ${'a'.repeat(1100)}`]);
         assert.deepEqual(

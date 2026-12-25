@@ -15,7 +15,7 @@ newsletter.eml
   1 error, 0 warnings
 ```
 
-There are 137 rules from 27 RFCs. They cover the message format, dates, addresses, encoded-words, MIME structure, transfer encodings, character sets, mailing list fields, S/MIME and OpenPGP containers, delivery reports, and DKIM and ARC signatures. The module has no dependencies.
+There are 138 rules from 27 RFCs. They cover the message format, dates, addresses, encoded-words, MIME structure, transfer encodings, character sets, mailing list fields, S/MIME and OpenPGP containers, delivery reports, and DKIM and ARC signatures. The module has no dependencies.
 
 ## Severities
 
@@ -85,7 +85,7 @@ The result has `errors`, `warnings` and `notes` as numbers, and
 
 - `findings`: in the order of the file, each with `rule`, `severity`, `message`, `line`, `column`, `offset`, `length`, `part`, `rfc`, and `found`, `expected` and `count` where they apply. Positions count bytes.
 - `structure`: the tree of MIME parts with their byte ranges
-- `signatures`: every DKIM and ARC signature with its `status` (`pass`, `fail` or `unchecked`)
+- `signatures`: every DKIM and ARC signature with its `status` (`pass`, `fail` or `unchecked`). `expired` is set when its x= time has passed, which does not change the status.
 
 `describeRule(id)`, `listRules()`, `formatText()` and `formatJson()` are also exported.
 

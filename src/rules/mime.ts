@@ -4,8 +4,9 @@ import { blankComments } from '../grammar/tokens.js';
 import { parseDate } from '../grammar/date.js';
 import { parseParameterized, plainParameter, type Parameter, type ParameterizedValue } from '../grammar/parameters.js';
 import { readHeader, type Field } from '../reader/header.js';
-import { findField, type Entity } from '../reader/message.js';
+import { findField, findFields, type Entity } from '../reader/message.js';
 import { excerpt, type Context } from './context.js';
+import { trim } from '../reader/source.js';
 
 // https://www.iana.org/assignments/media-types, the top-level types
 const TOP_LEVEL = new Set(['application', 'audio', 'example', 'font', 'haptics', 'image', 'message', 'model', 'multipart', 'text', 'video']);
@@ -16,6 +17,7 @@ const DATE_PARAMETERS = new Set(['creation-date', 'modification-date', 'read-dat
 
 export function checkMime(context: Context): void {
     for (const entity of context.entities) {
+        checkOccurrences(context, entity);
         if (entity.isMessage) {
             checkVersion(context, entity);
         }
@@ -26,6 +28,21 @@ export function checkMime(context: Context): void {
         const dispositionField = findField(entity, 'content-disposition');
         if (dispositionField) {
             checkDisposition(context, dispositionField);
+        }
+    }
+}
+
+const ONCE = ['content-type', 'content-transfer-encoding', 'content-id', 'content-description'];
+
+// Programs differ in which one of two fields they use, so the same message can be read in two ways
+function checkOccurrences(context: Context, entity: Entity): void {
+    for (const key of entity.isMessage ? [...ONCE, 'mime-version'] : ONCE) {
+        for (const field of findFields(entity, key).slice(1)) {
+            context.report('mime/max-occurrences', { start: field.start, end: field.valueEnd }, `${field.name} appears more than once`, {
+                cite: key === 'mime-version' ? 'version' : 'default',
+                found: excerpt(trim(context.value(field))),
+                expected: 'at most 1'
+            });
         }
     }
 }
@@ -41,7 +58,7 @@ function checkVersion(context: Context, message: Entity): void {
         }
         return;
     }
-    const value = blankComments(context.text, version.valueStart, version.valueEnd).replace(/\s+/g, '');
+    const value = blankComments(context.text, version.valueStart, version.valueEnd).replace(/[ \t\r\n]+/g, '');
     if (value !== '1.0') {
         context.report('mime/version-value', context.valueSpan(version), 'The MIME version is not 1.0', { found: excerpt(value), expected: '1.0' });
     }

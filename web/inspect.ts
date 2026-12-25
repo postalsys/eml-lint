@@ -8,7 +8,7 @@ import { parseMessageIds } from '../src/grammar/msg-id.js';
 import { blankComments } from '../src/grammar/tokens.js';
 import type { Field } from '../src/reader/header.js';
 import { findField, findFields, walk, type Entity } from '../src/reader/message.js';
-import { binaryToBytes, displayText } from '../src/reader/source.js';
+import { binaryToBytes, displayText, trim } from '../src/reader/source.js';
 import { charsetOf, decodeBody } from '../src/rules/body.js';
 import { fieldKind } from '../src/rules/fields.js';
 import type { Address, HeaderField, HeaderView, Hop, PartView } from './protocol.js';
@@ -28,7 +28,7 @@ function describeAddress(mailbox: Mailbox, text: string): Address {
 function describeField(field: Field, text: string): HeaderField {
     const value = text.slice(field.valueStart, field.valueEnd);
     const result: HeaderField = { name: displayText(field.name), text: displayValue(value) };
-    if (fieldKind(field.key) === 'address' && value.trim()) {
+    if (fieldKind(field.key) === 'address' && trim(value)) {
         result.addresses = parseAddresses(text, field.valueStart, field.valueEnd).mailboxes.map(mailbox => describeAddress(mailbox, text));
     }
     return result;
@@ -42,7 +42,7 @@ function timeOf(text: string, start: number, end: number): number {
 function readHop(field: Field, text: string): Hop {
     const raw = text.slice(field.valueStart, field.valueEnd);
     const value = blankComments(text, field.valueStart, field.valueEnd);
-    const word = (name: string): string => displayText(new RegExp(`(?:^|\\s)${name}\\s+([^\\s;]+)`, 'i').exec(value)?.[1] ?? '');
+    const word = (name: string): string => displayText(new RegExp(`(?:^|[ \\t\\r\\n])${name}[ \\t\\r\\n]+([^ \\t\\r\\n;]+)`, 'i').exec(value)?.[1] ?? '');
     const separator = value.lastIndexOf(';');
     return {
         from: word('from'),

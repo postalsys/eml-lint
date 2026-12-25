@@ -1,6 +1,6 @@
 // Transfer encodings
 
-import { hasHighBytes } from '../reader/source.js';
+import { hasHighBytes, trimEnd } from '../reader/source.js';
 import { IDENTITY_ENCODINGS, isMultipart, type Entity } from '../reader/message.js';
 import { excerpt, type Context, type Span } from './context.js';
 
@@ -82,7 +82,7 @@ function checkLineLength(context: Context, entity: Entity, rule: 'encoding/qp-li
 function* trailingSpaces(context: Context, entity: Entity): Generator<Span> {
     for (const { start, end } of context.source.lines(entity.bodyStart, entity.bodyEnd)) {
         if (/[ \t]$/.test(context.text.slice(Math.max(start, end - 1), end))) {
-            yield { start: start + context.text.slice(start, end).trimEnd().length, end };
+            yield { start: start + trimEnd(context.text.slice(start, end)).length, end };
         }
     }
 }
@@ -113,7 +113,7 @@ function checkQuotedPrintable(context: Context, entity: Entity): void {
 function checkBase64(context: Context, entity: Entity): void {
     checkLineLength(context, entity, 'encoding/base64-line-length');
     let isClean = true;
-    context.reportRepeated('encoding/base64-chars', context.matches(bodyOf(entity), /[^A-Za-z0-9+/=\s]+/g), first => {
+    context.reportRepeated('encoding/base64-chars', context.matches(bodyOf(entity), /[^A-Za-z0-9+/= \t\r\n]+/g), first => {
         isClean = false;
         return { message: 'The base64 data has characters that do not belong in it{more}', found: excerpt(context.slice(first)) };
     });
@@ -122,15 +122,15 @@ function checkBase64(context: Context, entity: Entity): void {
     }
     const data = context.text.slice(entity.bodyStart, entity.bodyEnd);
     const padding = data.indexOf('=');
-    const afterPadding = padding === -1 ? null : /[^=\s]/.exec(data.slice(padding));
+    const afterPadding = padding === -1 ? null : /[^= \t\r\n]/.exec(data.slice(padding));
     if (afterPadding) {
         const start = entity.bodyStart + padding;
         context.report('encoding/base64-chars', { start, end: start + 1 }, 'There is more data after the padding, which ends base64 data', { found: '=' });
         return;
     }
-    const length = data.replace(/\s+/g, '').length;
+    const length = data.replace(/[ \t\r\n]+/g, '').length;
     if (length % 4) {
-        const end = entity.bodyStart + data.trimEnd().length;
+        const end = entity.bodyStart + trimEnd(data).length;
         context.report(
             'encoding/base64-chars',
             { start: Math.max(entity.bodyStart, end - (length % 4)), end },

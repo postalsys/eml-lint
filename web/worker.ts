@@ -19,13 +19,7 @@ function toLintOptions({ allowLf, keys, time }: CheckOptions): LintOptions {
     const options: LintOptions = { allowLf, curTime: time ?? undefined, maxPerRule: 1000 };
     if (Object.keys(keys).length) {
         // names without a pasted record are unknown, which is not the same as missing from DNS
-        options.off = ['dkim/key-unavailable'];
-        options.resolver = async name => {
-            if (!Object.hasOwn(keys, name)) {
-                throw new Error('No record was pasted');
-            }
-            return [[keys[name]]];
-        };
+        options.resolver = async name => (Object.hasOwn(keys, name) ? [[keys[name]]] : undefined);
     }
     return options;
 }

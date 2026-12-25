@@ -1,6 +1,6 @@
 // Encoded-words, RFC 2047
 
-import { binaryToBytes, displayText } from '../reader/source.js';
+import { binaryToBytes, displayText, trim } from '../reader/source.js';
 import { decoderFor, isStateful } from '../data/decoder.js';
 
 export interface EncodedWord {
@@ -11,7 +11,7 @@ export interface EncodedWord {
     content: string;
 }
 
-const WORD = /=\?([^?\s]*)\?([^?\s]*)\?([^?]*)\?=/g;
+const WORD = /=\?([^? \t\r\n]*)\?([^? \t\r\n]*)\?([^?]*)\?=/g;
 
 /** Finds everything that has the outline of an encoded-word, valid or not */
 export function findEncodedWords(text: string, start: number, end: number): EncodedWord[] {
@@ -62,7 +62,7 @@ export function decodeWords(value: string): string {
             run.push(words[i + run.length] as EncodedWord);
         }
         const gap = value.slice(offset, first.start);
-        output.push(i > 0 && !gap.trim() ? '' : gap, decodeRun(run));
+        output.push(i > 0 && !trim(gap) ? '' : gap, decodeRun(run));
         offset = (run[run.length - 1] as EncodedWord).end;
         i += run.length;
     }
@@ -70,8 +70,8 @@ export function decodeWords(value: string): string {
 }
 
 function isSameRun(value: string, a: EncodedWord, b: EncodedWord): boolean {
-    return !value.slice(a.end, b.start).trim() && charsetName(a) === charsetName(b) && !isStateful(charsetName(a));
+    return !trim(value.slice(a.end, b.start)) && charsetName(a) === charsetName(b) && !isStateful(charsetName(a));
 }
 
 /** The value of a field for display: unfolded and decoded. Raw UTF-8 comes first, decoded text must not be decoded twice. */
-export const displayValue = (value: string): string => decodeWords(displayText(value.replace(/\r?\n/g, '').trim()));
+export const displayValue = (value: string): string => decodeWords(displayText(trim(value.replace(/\r?\n/g, ''))));

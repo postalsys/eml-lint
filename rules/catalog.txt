@@ -77,6 +77,8 @@ encword/split-char | E | Character is split across two encoded-words | 2047 | Ea
 encword/malformed | E | Looks like an encoded-word but is not valid | 2047 | MUST ensure that any string of non-white-space printable ASCII characters
 @ mime | MIME fields
 mime/version-missing | E | MIME fields present but no MIME-Version | 2045 | Messages composed in accordance with this document MUST include such a header field
+mime/max-occurrences | E | MIME field appears more than once | 2045 | entity-headers := [ content CRLF ] [ encoding CRLF ] [ id CRLF ] [ description CRLF ]
+  + version | 2045 | MIME-message-headers := entity-headers fields version CRLF
 mime/version-value | E | MIME-Version is not 1.0 | 2045 | with a MIME-version value other than "1.0"
 mime/content-type-syntax | E | Content-Type does not match its grammar | 2045 | content := "Content-Type" ":" type "/" subtype
   + parameter | 2045 | parameter := attribute "=" value

@@ -62,7 +62,12 @@ const KINDS = { dkim: 'DKIM', 'arc-message-signature': 'ARC message', 'arc-seal'
 function describeSignature(signature: SignatureResult): HTMLElement {
     const { kind, instance, domain, selector, algorithm, status, bodyHash } = signature;
     const verdict = { pass: 'Valid', fail: 'Not valid', unchecked: 'Not checked yet' }[status];
-    const reason = status === 'fail' ? (signature.reason ?? '') : bodyHash === 'match' && status === 'unchecked' ? 'The body matches the signed hash.' : '';
+    const hints = {
+        pass: signature.expired ? 'It has expired since.' : '',
+        fail: signature.reason ?? '',
+        unchecked: bodyHash === 'match' ? 'The body matches the signed hash.' : ''
+    };
+    const reason = hints[status];
     return row(
         `${KINDS[kind]}${instance ? ` ${instance}` : ''}`,
         domain || 'No domain',
@@ -175,7 +180,7 @@ function cleanOnce(html: string, images: Record<string, string>): CleanPass {
             }
         }
         const address = element.getAttribute('src');
-        if (address === null || (element.localName === 'img' && /^data:image\/(?!svg)/i.test(address))) {
+        if (address === null || (element.localName === 'img' && /^data:image\/(?:png|jpe?g|gif|webp|bmp|avif)[;,]/i.test(address))) {
             continue;
         }
         changed = true;

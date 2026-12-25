@@ -64,5 +64,19 @@ export default defineConfig([
             'no-control-regex': 'off'
         }
     },
+    {
+        // Text of a message is one character per byte here, and to JavaScript the byte 0xa0 is white space
+        files: ['src/**/*.ts', 'web/inspect.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: 'CallExpression > MemberExpression[property.name=/^trim(Start|End)?$/]',
+                    message: 'Use trim() of reader/source, this one cuts UTF-8 characters.'
+                },
+                { selector: 'Literal[regex.pattern=/\\\\s(?!\\\\S)/]', message: 'Use [ \\t\\r\\n], \\s matches a byte of UTF-8 characters.' }
+            ]
+        }
+    },
     prettier
 ]);

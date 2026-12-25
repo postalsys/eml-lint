@@ -3,7 +3,7 @@
 import { plainParameter } from '../grammar/parameters.js';
 import type { Field } from '../reader/header.js';
 import { findField, isMultipart, type Delimiter, type Entity } from '../reader/message.js';
-import { trimSpan } from '../reader/source.js';
+import { trimSpan, trim } from '../reader/source.js';
 import { excerpt, type Context, type Span } from './context.js';
 
 export function checkMultipart(context: Context): void {
@@ -110,7 +110,7 @@ function checkRelated(context: Context, entity: Entity, field: Field): void {
         const seen = new Set<string>();
         for (const child of entity.children) {
             const label = findField(child, key);
-            const value = label && context.value(label).trim();
+            const value = label && trim(context.value(label));
             if (label && value && seen.has(value)) {
                 context.report('multipart/related-duplicate-id', context.valueSpan(label), `Another part of the multipart/related has the same ${label.name}`, {
                     found: excerpt(value)

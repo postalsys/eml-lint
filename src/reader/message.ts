@@ -4,6 +4,7 @@
 import { parameterText, parseParameterized, plainParameter, type ParameterizedValue } from '../grammar/parameters.js';
 import { readHeader, type Field, type HeaderSection } from './header.js';
 import type { Source } from './source.js';
+import { trim } from './source.js';
 
 export interface Delimiter {
     start: number;
@@ -77,7 +78,7 @@ function findDelimiters(source: Source, start: number, end: number, boundary: st
         const rest = text.slice(offset + marker.length, Math.min(line.end, end));
         const closing = rest.startsWith('--');
         // more characters after the boundary make it the boundary of another multipart
-        if (!closing && rest.trim()) {
+        if (!closing && trim(rest)) {
             continue;
         }
         delimiters.push({ start: offset, end: Math.min(line.end, end), next: Math.min(line.next, end), closing });
@@ -118,7 +119,7 @@ class TreeReader {
             bodyStart: header.bodyStart,
             bodyEnd: end,
             contentType,
-            type: contentType && /^[^/\s]+\/[^/\s]+$/.test(contentType.value) ? contentType.value : contentType ? 'text/plain' : defaultType,
+            type: contentType && /^[^/ \t\r\n]+\/[^/ \t\r\n]+$/.test(contentType.value) ? contentType.value : contentType ? 'text/plain' : defaultType,
             encoding: encoding || '7bit',
             encodingField,
             boundary: plainParameter(contentType, 'boundary')?.value,

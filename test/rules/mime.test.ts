@@ -67,6 +67,18 @@ testRules('multipart structure', [
     },
     { rule: 'multipart/boundary-chars', bad: boundary('a%b'), at: 'boundary="a%b"', good: boundary("a'()+_,-./:=? b") },
     { rule: 'multipart/boundary-chars', about: 'space at the end', bad: boundary('ab '), at: 'boundary="ab "', message: /ends with a space/ },
+    {
+        rule: 'mime/max-occurrences',
+        bad: mail(['MIME-Version: 1.0', 'Content-Type: text/plain', 'content-type: text/html']),
+        at: 'content-type: text/html',
+        good: mail(['MIME-Version: 1.0', 'Content-Type: text/plain', 'Content-ID: <a@b.example>', 'Content-Description: a'])
+    },
+    {
+        rule: 'mime/max-occurrences',
+        about: 'the version',
+        bad: mail(['MIME-Version: 1.0', 'Content-Type: text/plain', 'Mime-Version: 1.0']),
+        at: 'Mime-Version: 1.0'
+    },
     { rule: 'multipart/no-parts', bad: boundary('abc', 'other'), at: 'boundary="abc"' },
     { rule: 'multipart/no-parts', about: 'only an end', bad: mime('multipart/mixed; boundary=b', '--b--\r\n'), at: '--b--' },
     {

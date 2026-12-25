@@ -146,6 +146,7 @@ export class SignatureChecker {
                 found: `t=${signed}; x=${expires}`
             });
         } else if (expires < this.now) {
+            signature.result.expired = true;
             context.report('dkim/expired', this.tagSpan(signature, 'x'), `The signature expired on ${formatTime(expires)}`, { found: `x=${expires}` });
         }
         if (signed > this.now + CLOCK_DRIFT) {
@@ -188,11 +189,11 @@ export class SignatureChecker {
         if (!signature.isUsable) {
             return;
         }
-        if (!this.resolver) {
+        const answer = this.resolver ? await fetchKey(this.resolver, result.keyName, result.algorithm) : null;
+        if (!answer) {
             result.reason ??= 'There is no key to check the signature with';
             return;
         }
-        const answer = await fetchKey(this.resolver, result.keyName, result.algorithm);
         const key = this.acceptKey(signature, answer);
         if (!key) {
             return;
@@ -228,7 +229,7 @@ export class SignatureChecker {
         } else if (key.type === 'rsa' && key.bits < 2048) {
             this.context.report('dkim/key-size-recommended', span, `The key at ${found} has ${key.bits} bits`, { expected: 'at least 2048 bits' });
         }
-        const identity = result.kind === 'dkim' ? compactTag(signature.tags, 'i') : undefined;
+        const identity = result.kind === 'dkim' ? displayText(compactTag(signature.tags, 'i') ?? '') : '';
         if (key.isStrict && identity && !identity.toLowerCase().endsWith(`@${result.domain.toLowerCase()}`)) {
             const expected = `@${excerpt(result.domain)}`;
             const details = { cite: 'strict', found: excerpt(identity), expected } as const;

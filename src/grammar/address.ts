@@ -4,6 +4,7 @@
 // the mismatch instead.
 
 import { isFiller, tokenize, unquote, type Token } from './tokens.js';
+import { trim } from '../reader/source.js';
 
 export type AddressProblem =
     'syntax' | 'addr-spec' | 'unquoted-specials' | 'obsolete-route' | 'obsolete-spacing' | 'empty-element' | 'needless-quotes' | 'comment-as-name';
@@ -56,10 +57,11 @@ function trimFiller(tokens: Token[]): Token[] {
 }
 
 const joinText = (tokens: Token[]): string =>
-    tokens
-        .map(token => (token.type === 'quoted' ? unquote(token.text) : token.type === 'space' ? ' ' : token.type === 'comment' ? '' : token.text))
-        .join('')
-        .trim();
+    trim(
+        tokens
+            .map(token => (token.type === 'quoted' ? unquote(token.text) : token.type === 'space' ? ' ' : token.type === 'comment' ? '' : token.text))
+            .join('')
+    );
 
 class AddressParser {
     readonly list: AddressList = { mailboxes: [], groups: [], comments: [], issues: [] };

@@ -27,7 +27,7 @@ export interface HeaderSection {
     separated: boolean;
 }
 
-const FIELD = /^([^:\s][^:]*?)([ \t]*):/;
+const FIELD = /^([^: \t\r\n][^:]*?)([ \t]*):/;
 
 // How many lines in a row have to look like body text before the header is taken to have ended
 const BODY_EVIDENCE = 3;

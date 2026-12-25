@@ -5,6 +5,7 @@ import { blankComments } from '../grammar/tokens.js';
 import { readHeader, type Field, type HeaderSection } from '../reader/header.js';
 import { findField, findFields, type Entity } from '../reader/message.js';
 import { excerpt, type Context } from './context.js';
+import { trim } from '../reader/source.js';
 
 export function checkReports(context: Context): void {
     for (const entity of context.entities) {
@@ -83,7 +84,7 @@ function checkDeliveryStatus(context: Context, entity: Entity): void {
         requireField(context, entity, group, 'Final-Recipient', 'report/dsn-fields', 'default');
         requireField(context, entity, group, 'Action', 'report/dsn-fields', 'action');
         const status = requireField(context, entity, group, 'Status', 'report/dsn-fields', 'status');
-        const code = status && blankComments(context.text, status.valueStart, status.valueEnd).trim();
+        const code = status && trim(blankComments(context.text, status.valueStart, status.valueEnd));
         if (status && !/^\d\.(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d{0,2})$/.test(code as string)) {
             context.report('report/dsn-status', context.valueSpan(status), 'The status code does not have the form of three numbers', {
                 found: excerpt(code as string),

@@ -6,6 +6,7 @@ import type { Field } from '../reader/header.js';
 import { findField, findFields, type Entity } from '../reader/message.js';
 import { excerpt, type Context } from './context.js';
 import { fieldKind } from './fields.js';
+import { trim } from '../reader/source.js';
 
 export function checkLists(context: Context): void {
     for (const message of context.messages) {
@@ -21,21 +22,21 @@ export function checkLists(context: Context): void {
 
 function checkUrls(context: Context, field: Field): void {
     const value = blankComments(context.text, field.valueStart, field.valueEnd);
-    if (field.key === 'list-post' && value.trim().toUpperCase() === 'NO') {
+    if (field.key === 'list-post' && trim(value).toUpperCase() === 'NO') {
         return;
     }
     for (const { 0: url, index } of value.matchAll(/<[^<>]*>/g)) {
-        if (/\s/.test(url.slice(1, -1).trim()) || /^<\s|\s>$/.test(url)) {
+        if (/[ \t\r\n]/.test(trim(url.slice(1, -1))) || /^<[ \t\r\n]|[ \t\r\n]>$/.test(url)) {
             const start = field.valueStart + index;
             context.report('list/whitespace-in-url', { start, end: start + url.length }, `${field.name} has white space inside the angle brackets`, {
                 found: excerpt(url)
             });
         }
     }
-    const rest = value.replace(/<[^<>\s][^<>]*>/g, '<>');
-    if (!/^\s*<>(?:\s*,\s*<>)*\s*$/.test(rest)) {
+    const rest = value.replace(/<[^<> \t\r\n][^<>]*>/g, '<>');
+    if (!/^[ \t\r\n]*<>(?:[ \t\r\n]*,[ \t\r\n]*<>)*[ \t\r\n]*$/.test(rest)) {
         const message = `${field.name} is not a list of addresses in angle brackets`;
-        context.report('list/url-syntax', context.valueSpan(field), message, { found: excerpt(value.trim()), expected: '<https://example.com/list>' });
+        context.report('list/url-syntax', context.valueSpan(field), message, { found: excerpt(trim(value)), expected: '<https://example.com/list>' });
     }
 }
 
@@ -55,7 +56,7 @@ function checkOneClick(context: Context, message: Entity): void {
     if (!post) {
         return;
     }
-    const value = blankComments(context.text, post.valueStart, post.valueEnd).replace(/\s+/g, '');
+    const value = blankComments(context.text, post.valueStart, post.valueEnd).replace(/[ \t\r\n]+/g, '');
     if (value !== 'List-Unsubscribe=One-Click') {
         context.report('list/one-click-value', context.valueSpan(post), 'List-Unsubscribe-Post has the wrong value', {
             found: excerpt(value),
@@ -63,7 +64,7 @@ function checkOneClick(context: Context, message: Entity): void {
         });
     }
     const unsubscribe = findField(message, 'list-unsubscribe');
-    if (!unsubscribe || !/<\s*https:/i.test(context.value(unsubscribe))) {
+    if (!unsubscribe || !/<[ \t\r\n]*https:/i.test(context.value(unsubscribe))) {
         const span = unsubscribe ? context.valueSpan(unsubscribe) : context.nameSpan(post);
         context.report(
             'list/one-click-https',

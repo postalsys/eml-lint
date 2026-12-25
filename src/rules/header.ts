@@ -3,7 +3,7 @@
 import { findEncodedWords } from '../grammar/encoded-word.js';
 import type { Field } from '../reader/header.js';
 import type { Entity } from '../reader/message.js';
-import { decodeUtf8, displayText } from '../reader/source.js';
+import { decodeUtf8, displayText, trim } from '../reader/source.js';
 import { excerpt, type Context, type Span } from './context.js';
 import { hasUtf8Header } from './format.js';
 
@@ -53,7 +53,7 @@ function checkField(context: Context, field: Field): void {
             expected: `${excerpt(field.name)}:`
         });
     }
-    const empty = field.lines.find(({ start, end }) => end > start && !text.slice(start, end).trim());
+    const empty = field.lines.find(({ start, end }) => end > start && !trim(text.slice(start, end)));
     if (empty) {
         const message =
             empty.next === field.end
@@ -76,7 +76,7 @@ function checkCharacters(context: Context, field: Field): void {
         const start = field.valueStart + run.index;
         const message = `${field.name} has 8-bit characters that are not UTF-8, so their character set is unknown`;
         context.report('header/raw-8bit', { start, end: start + run[0].length }, message, {
-            found: excerpt(value.trim()),
+            found: excerpt(trim(value)),
             expected: 'an encoded-word such as =?utf-8?Q?...?='
         });
     }
@@ -111,7 +111,7 @@ function checkUtf8Header(context: Context, entity: Entity): void {
         context.valueSpan(raw),
         `${raw.name} has UTF-8 text, so the message can only be sent through servers with SMTPUTF8`,
         {
-            found: excerpt(context.value(raw).trim()),
+            found: excerpt(trim(context.value(raw))),
             expected: 'an encoded-word such as =?utf-8?Q?...?='
         }
     );

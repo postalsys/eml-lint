@@ -11,7 +11,12 @@ const COLORS: Record<Severity, number> = { error: 31, warning: 33, note: 36 };
 const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 // File names and messages come from outside, and must not be able to control the terminal or the order of the text
-export const printable = (text: string): string => text.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g, '?');
+const UNSAFE = /[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/g;
+export const printable = (text: string): string => text.replace(UNSAFE, '?');
+
+/** JSON that is safe to print. It only escapes the characters below 0x20 by itself. */
+export const toPrintableJson = (value: unknown): string =>
+    JSON.stringify(value, null, 4).replace(UNSAFE, char => (char === '\n' ? char : `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`));
 
 export function formatText(path: string, result: LintResult, { color = false, quiet = false }: TextOptions = {}): string {
     const paint = (code: number, text: string): string => (color ? `\x1b[${code}m${text}\x1b[0m` : text);

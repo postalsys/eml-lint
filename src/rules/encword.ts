@@ -7,6 +7,7 @@ import type { Field } from '../reader/header.js';
 import type { Line } from '../reader/source.js';
 import { excerpt, type Context } from './context.js';
 import { fieldKind } from './fields.js';
+import { trim } from '../reader/source.js';
 
 const MAX_WORD = 75;
 const MAX_LINE = 76;
@@ -101,7 +102,7 @@ const MAX_ADDRESS = 500;
 function touchesAt(text: string, from: number, step: 1 | -1, limit: number): boolean {
     for (let i = from; i !== limit && Math.abs(i - from) < MAX_ADDRESS; i += step) {
         const char = text[i] as string;
-        if (char === '@' || /[\s,;<>"]/.test(char)) {
+        if (char === '@' || /[ \t\r\n,;<>"]/.test(char)) {
             return char === '@';
         }
     }
@@ -109,7 +110,7 @@ function touchesAt(text: string, from: number, step: 1 | -1, limit: number): boo
 }
 
 function checkPhraseCharacters(context: Context, word: EncodedWord): void {
-    const wrong = word.encoding === 'Q' ? /[^\sA-Za-z0-9!*+\-/=_]/.exec(word.content) : null;
+    const wrong = word.encoding === 'Q' ? /[^ \t\r\nA-Za-z0-9!*+\-/=_]/.exec(word.content) : null;
     if (wrong) {
         const code = wrong[0].charCodeAt(0).toString(16).toUpperCase().padStart(2, '0');
         const message = `The encoded-word in this name has a ${excerpt(wrong[0])} that must be encoded`;
@@ -123,7 +124,7 @@ type WordRule = 'encword/whitespace' | 'encword/malformed' | 'charset/unregister
 function findProblem(word: EncodedWord): { rule: WordRule; message: string; expected?: string } | null {
     const malformed = (what: string) => ({ rule: 'encword/malformed', message: `The encoded-word has ${what}`, expected: '=?charset?B?text?=' }) as const;
     const charset = charsetName(word);
-    if (/\s/.test(word.content)) {
+    if (/[ \t\r\n]/.test(word.content)) {
         const expected = word.encoding === 'Q' ? '_ or =20 for a space' : 'no white space';
         return { rule: 'encword/whitespace', message: 'The encoded-word has white space in it', expected };
     }
@@ -166,7 +167,7 @@ function checkWords(context: Context, words: EncodedWord[]): EncodedWord[] {
 // The start of an encoded-word that never ends
 function checkUnfinished(context: Context, field: Field, words: EncodedWord[]): void {
     let index = 0;
-    for (const match of context.value(field).matchAll(/=\?[A-Za-z0-9_-]+(?:\*[A-Za-z0-9-]+)?\?[BbQq]\?[^\s?]*/g)) {
+    for (const match of context.value(field).matchAll(/=\?[A-Za-z0-9_-]+(?:\*[A-Za-z0-9-]+)?\?[BbQq]\?[^ \t\r\n?]*/g)) {
         const start = field.valueStart + match.index;
         while ((words[index]?.end ?? Infinity) <= start) {
             index++;
@@ -228,7 +229,7 @@ function checkSeparation(context: Context, field: Field, words: PlacedWord[]): v
             const message = `There is no space ${clearAfter ? 'before' : 'after'} the encoded-word`;
             context.report('encword/not-separated', word, message, {
                 cite: word.token && !inComment ? 'phrase' : 'default',
-                found: excerpt(context.text.slice(word.start - 1, word.end + 1).trim())
+                found: excerpt(trim(context.text.slice(word.start - 1, word.end + 1)))
             });
         }
         previousEnd = word.end;

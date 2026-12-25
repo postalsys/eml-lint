@@ -6,6 +6,7 @@ import { findField, type Entity } from '../reader/message.js';
 import { displayValue } from '../grammar/encoded-word.js';
 import { excerpt, plural, type Context } from './context.js';
 import { fieldKind } from './fields.js';
+import { trim } from '../reader/source.js';
 
 export function checkAddresses(context: Context): void {
     for (const message of context.messages) {
@@ -20,7 +21,7 @@ export function checkAddresses(context: Context): void {
 
 function checkField(context: Context, field: Field): void {
     // The only address field that may be empty is Bcc, RFC 5322 section 3.6.3
-    if (/^(?:resent-)?bcc$/.test(field.key) && !context.value(field).trim()) {
+    if (/^(?:resent-)?bcc$/.test(field.key) && !trim(context.value(field))) {
         return;
     }
     const list = context.addresses(field);

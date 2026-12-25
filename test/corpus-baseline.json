@@ -102,6 +102,7 @@
         "mime/content-type-syntax": 96,
         "mime/disposition-date": 814,
         "mime/disposition-syntax": 19,
+        "mime/max-occurrences": 20,
         "mime/param-quoting": 14,
         "mime/type-unregistered-prefix": 29,
         "mime/version-missing": 144,

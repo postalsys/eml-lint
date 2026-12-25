@@ -1,6 +1,7 @@
 // Canonicalization, RFC 6376 section 3.4
 
 export type Algorithm = 'simple' | 'relaxed';
+import { trimEnd } from '../reader/source.js';
 
 export function canonicalHeader(raw: string, algorithm: Algorithm): string {
     if (algorithm === 'simple') {
@@ -11,7 +12,7 @@ export function canonicalHeader(raw: string, algorithm: Algorithm): string {
         .slice(colon + 1)
         .replace(/\r\n/g, '')
         .replace(/[ \t]+/g, ' ');
-    return `${raw.slice(0, colon).trimEnd().toLowerCase()}:${value.replace(/^ | $/g, '')}`;
+    return `${trimEnd(raw.slice(0, colon)).toLowerCase()}:${value.replace(/^ | $/g, '')}`;
 }
 
 export function canonicalBody(body: string, algorithm: Algorithm): string {

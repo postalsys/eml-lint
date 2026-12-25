@@ -1,6 +1,5 @@
 // Bytes and lines
 
-import type { Field } from '../reader/header.js';
 import { IDENTITY_ENCODINGS, isMultipart, type Entity } from '../reader/message.js';
 import { decodeUtf8, displayText, type Line } from '../reader/source.js';
 import { isStateful } from '../data/decoder.js';
@@ -60,24 +59,29 @@ function checkLineEndings(context: Context): void {
 const characters = (context: Context, line: Span): number => displayText(context.slice(line)).length;
 
 function checkHeaderLines(context: Context, entity: Entity): void {
-    for (const field of entity.header.fields) {
-        const long = field.lines.filter(({ start, end }) => end - start > RECOMMENDED_LINE && !context.longLines.has(start));
-        reportLongLines(context, long, `${field.name} has a line of`, field);
+    // Servers on the way add many long lines, so all fields together give one finding
+    const wide: (Line & { name: string })[] = [];
+    for (const { lines, name } of entity.header.fields) {
+        const long = lines.filter(({ start, end }) => end - start > RECOMMENDED_LINE && !context.longLines.has(start));
+        if (!reportTooLong(context, long, `${name} has a line of`)) {
+            wide.push(...long.filter(line => characters(context, line) > RECOMMENDED_LINE).map(line => ({ ...line, name })));
+        }
     }
+    reportWide(context, wide, `${wide[0]?.name} has a line of`, ', it should be folded');
 }
 
-function reportLongLines(context: Context, long: Line[], subject: string, field?: Field): void {
+function reportTooLong(context: Context, long: Line[], subject: string): boolean {
     const tooLong = long.filter(({ start, end }) => end - start > MAX_LINE);
-    if (tooLong.length) {
-        context.reportRepeated('format/line-length-max', tooLong, ({ start, end }) => ({
-            message: `${subject} ${end - start} octets{more}`,
-            expected: `at most ${MAX_LINE} octets`
-        }));
-        return;
-    }
-    const wide = long.filter(line => characters(context, line) > RECOMMENDED_LINE);
+    context.reportRepeated('format/line-length-max', tooLong, ({ start, end }) => ({
+        message: `${subject} ${end - start} octets{more}`,
+        expected: `at most ${MAX_LINE} octets`
+    }));
+    return tooLong.length > 0;
+}
+
+function reportWide(context: Context, wide: Line[], subject: string, hint = ''): void {
     context.reportRepeated('format/line-length-recommended', wide, first => ({
-        message: `${subject} ${characters(context, first)} characters{more}${field ? ', it should be folded' : ''}`,
+        message: `${subject} ${characters(context, first)} characters{more}${hint}`,
         expected: `at most ${RECOMMENDED_LINE} characters`
     }));
 }
@@ -93,7 +97,11 @@ function checkBodyLines(context: Context, entity: Entity): void {
             long.push(line);
         }
     }
-    reportLongLines(context, long, 'The body has a line of');
+    const subject = 'The body has a line of';
+    if (!reportTooLong(context, long, subject)) {
+        const wide = long.filter(line => characters(context, line) > RECOMMENDED_LINE);
+        reportWide(context, wide, subject);
+    }
 }
 
 function checkSeparator(context: Context, entity: Entity): void {

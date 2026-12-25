@@ -20,6 +20,7 @@ import { lint, resolverFromCache, type DnsCache, type LintResult, type MessagePa
 
 const VERSION = 'v1.0.2';
 const PACK_SHA256 = '6c548ce05fa665b658729a3059d5d6f0e7ee46a04e76ef5b1209d1eb03148e8e';
+const DNS_SHA256 = 'ad0a11b08741772035e7e10075cb4bc21bef6f10f3e003e18b9887c884545109';
 const REPOSITORY = 'postalsys/synthetic-email-corpus';
 const MAX_MILLISECONDS = 5000;
 // The time all signatures are checked at, which makes the results repeatable
@@ -110,6 +111,14 @@ function toDnsCache(fixture: { type: string; name: string; content: string }[]):
     return result;
 }
 
+function readVerified(file: string, sha256: string): Buffer {
+    const data = fs.readFileSync(file);
+    if (createHash('sha256').update(data).digest('hex') !== sha256) {
+        throw new Error(`${file} has the wrong checksum, delete it to download it again`);
+    }
+    return data;
+}
+
 async function openPack(): Promise<Corpus> {
     const file = path.join(cache, `synthetic-email-corpus-${VERSION}.messages.zst`);
     const dnsFile = path.join(cache, `dns-fixture-${VERSION}.json`);
@@ -119,10 +128,8 @@ async function openPack(): Promise<Corpus> {
     if (!fs.existsSync(dnsFile)) {
         await download(`https://raw.githubusercontent.com/${REPOSITORY}/${VERSION}/manifest/dns-fixture.json`, dnsFile);
     }
-    const packed = fs.readFileSync(file);
-    if (createHash('sha256').update(packed).digest('hex') !== PACK_SHA256) {
-        throw new Error(`${file} has the wrong checksum, delete it to download it again`);
-    }
+    const packed = readVerified(file, PACK_SHA256);
+    const dns = readVerified(dnsFile, DNS_SHA256);
     // the layout is described in tools/read-pack.mjs of the corpus
     // Node.js 22.15 or newer, the types are those of Node.js 20
     const { zstdDecompressSync } = zlib as unknown as { zstdDecompressSync(data: Buffer): Buffer };
@@ -134,7 +141,7 @@ async function openPack(): Promise<Corpus> {
     return {
         entries: [...readLines(read('manifest/corpus.jsonl').toString()), ...readLines(read('manifest/mutations.jsonl').toString())],
         read,
-        dns: toDnsCache(JSON.parse(fs.readFileSync(dnsFile, 'utf8')))
+        dns: toDnsCache(JSON.parse(dns.toString()))
     };
 }
 

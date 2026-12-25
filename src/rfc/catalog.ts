@@ -874,6 +874,29 @@ export const catalog = {
             }
         }
     },
+    'mime/max-occurrences': {
+        group: 'mime',
+        severity: 'error',
+        title: 'MIME field appears more than once',
+        citations: {
+            default: {
+                rfc: 2045,
+                section: '3',
+                sectionTitle: 'MIME Header Fields',
+                paragraph: 5,
+                text: 'entity-headers := [ content CRLF ]\n                  [ encoding CRLF ]\n                  [ id CRLF ]\n                  [ description CRLF ]\n                  *( MIME-extension-field CRLF )',
+                quote: 'entity-headers := [ content CRLF ] [ encoding CRLF ] [ id CRLF ] [ description CRLF ]'
+            },
+            version: {
+                rfc: 2045,
+                section: '3',
+                sectionTitle: 'MIME Header Fields',
+                paragraph: 6,
+                text: 'MIME-message-headers := entity-headers\n                        fields\n                        version CRLF\n                        ; The ordering of the header\n                        ; fields implied by this BNF\n                        ; definition should be ignored.',
+                quote: 'MIME-message-headers := entity-headers fields version CRLF'
+            }
+        }
+    },
     'mime/version-value': {
         group: 'mime',
         severity: 'error',

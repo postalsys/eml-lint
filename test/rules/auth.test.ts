@@ -385,9 +385,31 @@ describe('names of keys', () => {
         });
     }
 
+    it('takes names whose last byte is 0xa0', async () => {
+        const { asked } = await trustAll('a.\xe3\x82\xb3\xe3\x83\xa0', 'd');
+        assert.deepEqual(asked, ['strong._domainkey.a.xn--tckwe']);
+    });
+
     it('converts internationalized names label by label', async () => {
         const { asked, signature } = await trustAll('b\xc3\xbccher.example', 'd');
         assert.deepEqual(asked, ['strong._domainkey.xn--bcher-kva.example']);
         assert.equal(signature?.keyName, asked[0]);
+    });
+});
+
+describe('results of signatures', () => {
+    it('say when a valid signature has expired', async () => {
+        const message = toBytes(await sign({ expires: new Date(curTime + 60000) }));
+        const [before] = (await lint(message, checked)).signatures;
+        const [after] = (await lint(message, { resolver, curTime: curTime + 120000 })).signatures;
+        assert.deepEqual([before?.status, before?.expired], ['pass', undefined]);
+        assert.deepEqual([after?.status, after?.expired], ['pass', true]);
+    });
+
+    it('stay unchecked without a finding when the resolver does not know the name', async () => {
+        const { signatures, findings } = await lint(toBytes(valid), { curTime, resolver: async () => undefined });
+        assert.equal(signatures[0]?.status, 'unchecked');
+        assert.equal(signatures[0]?.reason, 'There is no key to check the signature with');
+        assert.deepEqual(findings, []);
     });
 });

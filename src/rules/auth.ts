@@ -7,7 +7,7 @@ import { compactTag } from '../grammar/tag-list.js';
 import { blankComments } from '../grammar/tokens.js';
 import type { Field } from '../reader/header.js';
 import { findFields, type Entity } from '../reader/message.js';
-import { trimSpan } from '../reader/source.js';
+import { trimSpan, trim } from '../reader/source.js';
 import type { Resolver, SignatureResult } from '../types.js';
 import { excerpt, type Context } from './context.js';
 
@@ -97,7 +97,7 @@ function readArcSets(context: Context, root: Entity): { sets: ArcSet[]; isComple
     for (const { slot, name } of ARC_FIELDS) {
         for (const field of findFields(root, name.toLowerCase())) {
             const value = blankComments(context.text, field.valueStart, field.valueEnd);
-            const instance = Number(/(?:^|;)\s*i\s*=\s*(\d{1,9})\s*(?:;|$)/.exec(value)?.[1] ?? 0);
+            const instance = Number(/(?:^|;)[ \t\r\n]*i[ \t\r\n]*=[ \t\r\n]*(\d{1,9})[ \t\r\n]*(?:;|$)/.exec(value)?.[1] ?? 0);
             if (!instance) {
                 context.report('arc/set-complete', context.nameSpan(field), `${field.name} has no instance number`, { expected: 'i=1' });
                 isComplete = false;
@@ -216,22 +216,24 @@ function sealedHeader(checker: SignatureChecker, sets: ArcSet[], seal: Signature
 }
 
 const QUOTED = '"(?:[^"\\\\]|\\\\[\\s\\S])*"';
-const VALUE = `(?:${QUOTED}|[^\\s;"=()<>@,\\\\[\\]?]+)`;
+const VALUE = `(?:${QUOTED}|[^ \\t\\r\\n;"=()<>@,\\\\[\\]?]+)`;
 const KEYWORD = '[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?';
-const SERVICE = new RegExp(`^\\s*${VALUE}(?:\\s+\\d+)?\\s*$`);
-const RESULT = new RegExp(`^\\s*${KEYWORD}(?:\\s*/\\s*\\d+)?\\s*=\\s*${KEYWORD}(?=\\s|$)`);
-const REASON = new RegExp(`^\\s+reason\\s*=\\s*${VALUE}(?=\\s|$)`);
+const SERVICE = new RegExp(`^[ \\t\\r\\n]*${VALUE}(?:[ \\t\\r\\n]+\\d+)?[ \\t\\r\\n]*$`);
+const RESULT = new RegExp(`^[ \\t\\r\\n]*${KEYWORD}(?:[ \\t\\r\\n]*/[ \\t\\r\\n]*\\d+)?[ \\t\\r\\n]*=[ \\t\\r\\n]*${KEYWORD}(?=[ \\t\\r\\n]|$)`);
+const REASON = new RegExp(`^[ \\t\\r\\n]+reason[ \\t\\r\\n]*=[ \\t\\r\\n]*${VALUE}(?=[ \\t\\r\\n]|$)`);
 // Values such as header.b=abc/def= are not tokens, but they are written without quotes everywhere
-const PROPERTY = new RegExp(`^\\s+${KEYWORD}\\s*\\.\\s*${KEYWORD}\\s*=\\s*(?:${QUOTED}[^\\s;]*|[^\\s;"]+)(?=\\s|$)`);
+const PROPERTY = new RegExp(
+    `^[ \\t\\r\\n]+${KEYWORD}[ \\t\\r\\n]*\\.[ \\t\\r\\n]*${KEYWORD}[ \\t\\r\\n]*=[ \\t\\r\\n]*(?:${QUOTED}[^ \\t\\r\\n;]*|[^ \\t\\r\\n;"]+)(?=[ \\t\\r\\n]|$)`
+);
 
 // RFC 8601 section 2.2, with comments replaced by spaces
 function checkResults(context: Context, field: Field, start: number): void {
     const value = blankComments(context.text, start, field.valueEnd);
     const [service, ...results] = splitSegments(value).map(({ start: index, end }): Segment => ({ index, text: value.slice(index, end) }));
     const fail = ({ index, text }: Segment, message: string): void => {
-        const span = text.trim() ? trimSpan(context.text, start + index, start + index + text.length) : context.valueSpan(field);
+        const span = trim(text) ? trimSpan(context.text, start + index, start + index + text.length) : context.valueSpan(field);
         const expected = `${field.key.startsWith('arc-') ? 'i=1; ' : ''}example.com; spf=pass`;
-        context.report('auth/results-syntax', span, `${field.name}: ${message}`, { found: excerpt(text.trim()), expected });
+        context.report('auth/results-syntax', span, `${field.name}: ${message}`, { found: excerpt(trim(text)), expected });
     };
     if (!service || !SERVICE.test(service.text)) {
         fail(service ?? { index: 0, text: '' }, 'the name of the server that did the checks is missing');
@@ -241,10 +243,10 @@ function checkResults(context: Context, field: Field, start: number): void {
         fail(service, 'there are no results');
         return;
     }
-    const isNone = results.length === 1 && results[0]?.text.trim().toLowerCase() === 'none';
+    const isNone = results.length === 1 && trim(results[0]?.text ?? '').toLowerCase() === 'none';
     const wrong = isNone ? undefined : results.find(({ text }) => !isResult(text));
     if (wrong) {
-        fail(wrong, wrong.text.trim() ? 'this is not a valid result' : 'there is no result after the last semicolon');
+        fail(wrong, trim(wrong.text) ? 'this is not a valid result' : 'there is no result after the last semicolon');
     }
 }
 
@@ -254,7 +256,7 @@ function isResult(text: string): boolean {
         return false;
     }
     rest = rest.replace(REASON, '');
-    while (rest.trim()) {
+    while (trim(rest)) {
         const next = rest.replace(PROPERTY, '');
         if (next === rest) {
             return false;

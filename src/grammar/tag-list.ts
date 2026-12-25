@@ -1,5 +1,7 @@
 // Tag lists of DKIM and ARC fields and of key records, RFC 6376 section 3.2
 
+import { trim, trimEnd, trimStart } from '../reader/source.js';
+
 export interface Tag {
     name: string;
     value: string;
@@ -18,18 +20,18 @@ export function parseTagList(text: string, start: number, end: number): TagList 
     let offset = start;
     const segments = text.slice(start, end).split(';');
     segments.forEach((segment, index) => {
-        const indent = segment.length - segment.trimStart().length;
+        const indent = segment.length - trimStart(segment).length;
         const from = offset + indent;
-        const to = offset + segment.trimEnd().length;
+        const to = offset + trimEnd(segment).length;
         offset += segment.length + 1;
-        if (!segment.trim()) {
+        if (!trim(segment)) {
             // one semicolon at the end is allowed
             if (index < segments.length - 1 || index === 0) {
                 list.malformed.push({ start: from, end: Math.min(end, from + 1) });
             }
             return;
         }
-        const match = /^([A-Za-z][A-Za-z0-9_]*)\s*=\s*([\s\S]*)$/.exec(segment.trim());
+        const match = /^([A-Za-z][A-Za-z0-9_]*)[ \t\r\n]*=[ \t\r\n]*([\s\S]*)$/.exec(trim(segment));
         if (!match) {
             list.malformed.push({ start: from, end: to });
             return;

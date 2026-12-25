@@ -3,7 +3,7 @@
 import { plainParameter } from '../grammar/parameters.js';
 import { isAsciiName, isRegistered, isValidText } from '../data/decoder.js';
 import { findField, type Entity } from '../reader/message.js';
-import { binaryToBytes, hasHighBytes } from '../reader/source.js';
+import { binaryToBytes, hasHighBytes, trim } from '../reader/source.js';
 import { charsetOf, decodeBody, encodedOffset } from './body.js';
 import { excerpt, type Context, type Span } from './context.js';
 
@@ -63,7 +63,7 @@ function checkBytes(context: Context, entity: Entity, text: string, charset: str
         return;
     }
     // By the letter this applies to UTF-8 too, but UTF-8 is what every mail program sends today
-    if (firstHigh === -1 && /^(?:iso-8859-|windows-125|koi8-)/.test(charset) && text.trim()) {
+    if (firstHigh === -1 && /^(?:iso-8859-|windows-125|koi8-)/.test(charset) && trim(text)) {
         const parameter = plainParameter(entity.contentType, 'charset') as Span;
         context.report('charset/overlabelled', parameter, `The text is plain ASCII, but it is declared as ${excerpt(charset)}`, {
             found: excerpt(charset),

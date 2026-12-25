@@ -29,6 +29,14 @@ testRules('bytes and lines', [
         good: mail([`X-Long: ${word(60)}\r\n ${word(70)}`])
     },
     {
+        rule: 'format/line-length-recommended',
+        about: 'in several fields, as one finding',
+        bad: mail([`X-Long: ${word(80)}`, `X-Longer: ${word(90)}`, 'X-Short: a', `X-Last: ${word(80)}`]),
+        at: `X-Long: ${word(80)}`,
+        count: 3,
+        message: /^X-Long has a line of 88 characters, and 2 more like it, it should be folded$/
+    },
+    {
         rule: 'format/bare-cr-lf',
         about: 'in the header',
         bad: base.replace('Subject: Saying Hello\r\n', 'Subject: Saying Hello\n'),

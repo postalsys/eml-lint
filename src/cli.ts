@@ -2,7 +2,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import { parseArgs, type ParseArgsConfig } from 'node:util';
 import { describeRule, formatJson, formatReference, formatText, isRuleId, lint, listRules, resolverFromCache, ruleGroups, version } from './index.js';
-import { printable } from './report/text.js';
+import { printable, toPrintableJson } from './report/text.js';
 import { rulesMatching } from './rfc/citations.js';
 import type { DnsCache, LintOptions, LintResult } from './index.js';
 
@@ -76,7 +76,7 @@ async function readCache(path: string): Promise<DnsCache> {
         }
         return cache as DnsCache;
     } catch (error) {
-        throw new UsageError(`Cannot read the DNS cache ${path}: ${(error as Error).message}`);
+        throw new UsageError(printable(`Cannot read the DNS cache ${path}: ${(error as Error).message}`));
     }
 }
 
@@ -148,10 +148,6 @@ const printError = (text: string): void => {
     process.stderr.write(`${text.split('\n').map(printable).join('\n')}\n`);
 };
 
-// JSON allows the control characters from 0x7f to 0x9f, a terminal may act on them
-const toJson = (value: unknown): string =>
-    JSON.stringify(value, null, 4).replace(/[\x7f-\x9f]/g, char => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
-
 async function lintFiles(paths: string[], values: Values): Promise<number> {
     const options = await readOptions(values);
     const maxWarnings = readNumber('max-warnings', values['max-warnings']);
@@ -174,7 +170,7 @@ async function lintFiles(paths: string[], values: Values): Promise<number> {
         }
     }
     if (values.format === 'json') {
-        print(toJson(formatJson(files)));
+        print(toPrintableJson(formatJson(files)));
     }
     if (unreadable) {
         return 2;

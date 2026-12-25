@@ -96,6 +96,7 @@
                 "status": { "enum": ["pass", "fail", "unchecked"] },
                 "bodyHash": { "enum": ["match", "mismatch"] },
                 "reason": { "type": "string" },
+                "expired": { "const": true, "description": "The x= time has passed. The status does not depend on it." },
                 "offset": { "$ref": "#/$defs/count" }
             }
         }

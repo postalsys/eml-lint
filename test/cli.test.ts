@@ -49,6 +49,12 @@ describe('command line', { concurrency: 4 }, () => {
         for (const output of [missing.stderr, usage.stderr, report.stdout]) {
             assert.doesNotMatch(output, unsafe);
         }
+        const reversed = save('bidi.eml', mail(['Subject: =?utf-8?Q?a=E2=80=AEb=E2=80=8F?=', 'To: a\xe2\x80\xae\xe2\x80\xa8']));
+        for (const format of ['text', 'json']) {
+            assert.doesNotMatch((await cli(['--format', format, reversed])).stdout, /[\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/);
+        }
+        const cache = await cli(['--dns-cache', save('cache.json', '{"a":\n\nFAKE'), clean]);
+        assert.doesNotMatch(cache.stderr, /^FAKE/m);
     });
 
     it('exits with 0 for clean files', async () => {

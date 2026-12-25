@@ -57,11 +57,34 @@ export function lastAtOrBefore(count: number, startOf: (index: number) => number
     return low;
 }
 
+const isWhite = (code: number): boolean => code === 0x20 || code === 0x09 || code === 0x0d || code === 0x0a;
+
+// The methods of String and \s also take 0xa0 for white space, which is the last byte of characters such as
+// U+00E0 in UTF-8. ESLint does not allow them in this folder.
+
+export function trimStart(value: string): string {
+    let start = 0;
+    while (start < value.length && isWhite(value.charCodeAt(start))) {
+        start++;
+    }
+    return value.slice(start);
+}
+
+export function trimEnd(value: string): string {
+    let end = value.length;
+    while (end > 0 && isWhite(value.charCodeAt(end - 1))) {
+        end--;
+    }
+    return value.slice(0, end);
+}
+
+export const trim = (value: string): string => trimStart(trimEnd(value));
+
 /** A range without the white space at its ends */
 export function trimSpan(text: string, start: number, end: number): { start: number; end: number } {
     const value = text.slice(start, end);
-    const from = start + (value.length - value.trimStart().length);
-    return { start: from, end: Math.max(from, start + value.trimEnd().length) };
+    const from = start + (value.length - trimStart(value).length);
+    return { start: from, end: Math.max(from, start + trimEnd(value).length) };
 }
 
 export interface Line {

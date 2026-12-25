@@ -67,11 +67,13 @@ export interface SignatureResult {
     /** Whether the body matches the hash in the signature. Checked without a key. */
     bodyHash?: 'match' | 'mismatch' | undefined;
     reason?: string | undefined;
+    /** The x= time has passed. Verifiers may ignore such a signature, but its status does not depend on it. */
+    expired?: true | undefined;
     /** Byte offset of the header field */
     offset: number;
 }
 
-/** Has the signature of dns.promises.resolve */
+/** Has the signature of dns.promises.resolve. An answer of undefined means that the name was not looked up. */
 export type Resolver = (name: string, type: string) => Promise<unknown>;
 
 export interface LintOptions {
