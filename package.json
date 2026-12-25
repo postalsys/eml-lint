@@ -1,6 +1,6 @@
 {
     "name": "@postalsys/eml-lint",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "productTitle": "eml-lint",
     "description": "Linter for .eml files that cites the exact RFC paragraph for every problem",
     "type": "module",
