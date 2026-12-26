@@ -28,8 +28,8 @@ Linter for email messages. One engine (`src/lint.ts`) with three outputs: the co
 
 ## Executables
 
-`npm run build-dist` builds the executables with `@yao-pkg/pkg` into `ee-dist/`, from the CommonJS build because pkg cannot load ES modules. They are built, signed and attached to the release on a developer machine after the release is out, not in GitHub Actions. `npm run test:pkg` builds and runs them without signatures. `winconf.cjs` sets the icon and the version of the Windows file.
+`npm run build-dist` builds the executables with `@yao-pkg/pkg` into `ee-dist/`, from the CommonJS build because pkg cannot load ES modules. `.github/workflows/binaries.yml` builds, signs and tests them for a release and uploads them to its draft. Apart from `check-binary.sh`, the scripts in `.github/release/` are the same files in EmailEngine, mailauth, pubface, eml-lint and pending-dns, so change them together. `npm run test:pkg` builds and runs them without signatures. `winconf.cjs` sets the icon and the version of the Windows file.
 
 ## Releases
 
-release-please keeps a pull request with the next version and the changelog. Merging it publishes to npm through trusted publishing. Do not change versions or `CHANGELOG.md` by hand.
+release-please keeps a pull request with the next version and the changelog. Merging it publishes to npm through trusted publishing, builds the executables, and publishes the release, a draft until then, last. Do not change versions or `CHANGELOG.md` by hand.

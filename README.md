@@ -31,7 +31,7 @@ One rule is off by default. `trace/received-ipv6` reports IPv6 addresses without
 
 With Node.js 20 or newer, `npx` runs it without installing. There are also signed executables that do not need Node.js:
 
-- [macOS (Apple silicon)](https://github.com/postalsys/eml-lint/releases/latest/download/eml-lint-arm.pkg)
+- macOS (Apple silicon): [eml-lint-arm.pkg](https://github.com/postalsys/eml-lint/releases/latest/download/eml-lint-arm.pkg)
 - Linux x64: [eml-lint.tar.gz](https://github.com/postalsys/eml-lint/releases/latest/download/eml-lint.tar.gz)
 - Windows x64: [eml-lint.exe](https://github.com/postalsys/eml-lint/releases/latest/download/eml-lint.exe)
 
