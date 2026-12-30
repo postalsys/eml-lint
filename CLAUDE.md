@@ -28,7 +28,7 @@ Linter for email messages. One engine (`src/lint.ts`) with three outputs: the co
 
 ## Executables
 
-`npm run build-dist` builds the executables with `@yao-pkg/pkg` into `ee-dist/`, from the CommonJS build because pkg cannot load ES modules. `.github/workflows/binaries.yml` builds, signs and tests them for a release and uploads them to its draft. Apart from `check-binary.sh`, the scripts in `.github/release/` are the same files in EmailEngine, mailauth, pubface, eml-lint and pending-dns, so change them together. `npm run test:pkg` builds and runs them without signatures. `winconf.cjs` sets the icon and the version of the Windows file.
+`npm run build-dist` builds the executables with `@yao-pkg/pkg` into `ee-dist/`, from the CommonJS build because pkg cannot load ES modules. `.github/workflows/binaries.yml` builds, signs and tests them for a release and uploads them to its draft. Apart from `check-binary.sh`, the scripts in `.github/release/` are the same files in EmailEngine, mailauth, pubface, eml-lint and pending-dns, so change them together. The bundler and its dependencies are locked in `.github/release/pkg/`, which `npm run update` does not move: raise the version there together with `@yao-pkg/pkg` in `package.json`, run `npm install --package-lock-only` in that directory and review the lockfile diff. The jobs of `binaries.yml` check the files they take from each other against the digests the producing job set as its output (`digests.sh`). `npm run test:pkg` builds and runs them without signatures. `winconf.cjs` sets the icon and the version of the Windows file.
 
 ## Releases
 
